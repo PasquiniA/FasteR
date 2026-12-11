@@ -39,7 +39,7 @@ form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 input{flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:14px Inter;min-width:0}input:focus{outline:2px solid var(--acc)}
 button.go{background:var(--acc);color:#0a0d12;border:0;border-radius:12px;padding:0 16px;font:700 13px "Chakra Petch";cursor:pointer}
 #tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);padding:4px 8px;border-radius:8px;font-size:11.5px;display:none;white-space:nowrap}
-.note{font-size:11.5px;color:var(--mut)}
+.note{font-size:11.5px;color:var(--mut)}.cor{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:13px}.cor.on{border-color:var(--acc);background:var(--accbg)}
 @media(max-width:980px){.wrap{grid-template-columns:1fr}.chat{position:static;height:640px}.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
 </style><script src="jszip.min.js"></script></head><body>
 <div class="wrap">
@@ -47,9 +47,10 @@ button.go{background:var(--acc);color:#0a0d12;border:0;border-radius:12px;paddin
 <div class="card" id="empty" style="text-align:center;padding:36px 18px;align-self:start"><h2>Nessuna sessione</h2><p>Esporta lo zip dall’app Alfano e caricalo con <b>📂 Carica sessione</b>. I file restano sul tuo telefono.</p></div>
 <main hidden>
 <div class="kpis" id="kpis"></div>
-<div class="card" style="padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">Confronta con:</span><div id="mode" style="display:flex;gap:6px"><button class="chip" data-m="best">Giro migliore (11)</button><button class="chip" data-m="ideal">Giro ideale</button></div></div><div class="two"><div class="card"><h2>Mappa · guadagno / perdita</h2><div id="map"></div><div class="note" id="mn"></div></div>
+<div class="card" style="padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">Confronta con:</span><div id="mode" style="display:flex;gap:6px"><button class="chip" data-m="best">Giro migliore (11)</button><button class="chip" data-m="ideal">Giro ideale</button></div></div><div class="two"><div class="card"><h2>Mappa · guadagno / perdita</h2><div id="mm" style="display:flex;gap:6px;margin-bottom:6px"><button class="chip" data-m="sector">Per settore</button><button class="chip" data-m="detail">Dettaglio</button></div><div id="map"></div><div class="note" id="mn"></div></div>
 <div class="card"><h2>Giri</h2><div id="chips"></div><div style="position:relative" id="chw"><div id="chart"></div><div id="tip"></div></div><div class="note" id="cn"></div></div></div>
-<div class="card"><h2>Analisi per tratto</h2><table id="tb"></table><div class="note" style="margin-top:8px"><span id="sn"></span> La differenza segue il riferimento scelto con l’interruttore. Le osservazioni sugli stacchi sono sempre rispetto al giro migliore. Le cause sono ipotesi dedotte da velocità e posizione GPS: senza canali di acceleratore e freno non si possono confermare.</div></div>
+<div class="card"><h2>Analisi per tratto</h2><table id="tb"></table><div class="note" style="margin-top:8px"><span id="sn"></span> La differenza segue il riferimento scelto con l’interruttore. Anche le osservazioni confrontano con quel riferimento: con “Giro ideale” è, per ogni settore, il giro in cui hai fatto il tuo miglior tempo. Una velocità più bassa in un punto non è una perdita se il tempo del settore è migliore. Le cause sono ipotesi dedotte da velocità e posizione GPS: senza canali di acceleratore e freno non si possono confermare.</div></div>
+<div class="card"><h2>Traiettoria per curva</h2><div id="ln"></div><div class="note">Indicazioni generali di tecnica di guida, non ricavate dai tuoi dati: non vedo larghezza e grip della pista. Le differenze di linea sotto circa 1 m non sono affidabili (rumore del GPS). Descrivo la curva più lenta di ogni settore: curve veloci intermedie possono non comparire. Verifica ogni modifica in pista dal tempo del settore.</div></div>
 </main>
 <aside class="card chat"><header><h1>Ingegnere di pista</h1><p id="cs">Analizza il giro selezionato con i tuoi dati reali.</p><button class="chip" id="kb" type="button" style="margin-top:8px"></button></header>
 <div id="msgs"></div><div class="sug" id="sug"></div>
@@ -61,20 +62,16 @@ const $=s=>document.querySelector(s),f2=x=>x.toFixed(2).replace(".",","),f1=x=>x
 let ids,laps,L,N,R,best,ideal,cons;
 const std=a=>{const m=a.reduce((x,y)=>x+y)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
 function setup(){ids=D.laps.map(l=>l.n);laps=Object.fromEntries(D.laps.map(l=>[l.n,l]));L=D.L;N=D.g.x.length;R=D.ref;best=D.segs.map((_,i)=>Math.min(...ids.map(n=>laps[n].seg[i][0])));ideal=best.reduce((a,b)=>a+b,0);const bt=laps[R].T*1.05,gd=ids.filter(n=>laps[n].T<=bt);cons=gd.length>1?std(gd.map(n=>laps[n].T)):0;sel=[...gd].reverse().find(n=>n!==R)||R}
-let sel,hi=-1,mode="best";const dl=l=>mode==="ideal"?l.di:l.d,rv=()=>mode==="ideal"?D.iv:laps[R].v,rf=i=>mode==="ideal"?best[i]:laps[R].seg[i][0];
+let sel,hi=-1,mode="best",mm="sector";const dl=l=>mode==="ideal"?l.di:l.d,rv=()=>mode==="ideal"?D.iv:laps[R].v,rf=i=>mode==="ideal"?best[i]:laps[R].seg[i][0];
 function cmp(n,i){const a=laps[n].seg[i],b=laps[R].seg[i];return{loss:a[0]-best[i],dv:a[1]-b[1],dp:a[3]-b[3],de:a[4]-b[4]}}
-function hint(n,i){const c=cmp(n,i),h=[];
-if(c.dp<-4)h.push("stacchi circa "+Math.round(-c.dp)+" m prima del giro migliore");else if(c.dp>4)h.push("stacchi circa "+Math.round(c.dp)+" m dopo il giro migliore");
-if(c.dv<-.8)h.push("a centro curva sei "+f1(-c.dv)+" km/h più lento");
-if(c.de<-1)h.push("in uscita perdi "+f1(-c.de)+" km/h");
-return h.length?h.join("; "):"profilo molto vicino al tuo meglio"}
+function hint(n,i){return adv(n,i,mode==="ideal"?ids.find(k=>laps[k].seg[i][0]===best[i]):R).join("; ")}
 function kpis(){const l=laps[sel];$("#kpis").innerHTML=[["Giro migliore",f2(laps[R].T)+" s","Giro "+R],["Giro ideale",f2(ideal)+" s","−"+f2(laps[R].T-ideal)+" s possibili"],["Giro "+sel,f2(l.T)+" s",(l.T>=laps[R].T?"+":"−")+f2(Math.abs(l.T-laps[R].T))+" s dal migliore"],["Costanza",f2(cons)+" s","dev. standard, giri entro il 5%"]].map(k=>`<div class="kpi"><small>${k[0]}</small><span class="num">${k[1]}</span><i>${k[2]}</i></div>`).join("");
 $("#m1").textContent=D.dev;$("#m2").textContent=D.drv+" · "+D.date+" · "+Math.round(L)+" m"}
 function map(){const l=laps[sel],dd=dl(l),xs=D.g.x,ys=D.g.y,mx=Math.min(...xs)-12,Mx=Math.max(...xs)+12,my=Math.min(...ys)-12,My=Math.max(...ys)+12,s=300/Math.max(Mx-mx,My-my),X=i=>(xs[i%N]-mx)*s,Y=i=>(My-ys[i%N])*s;
 let h=`<svg viewBox="0 0 ${(Mx-mx)*s} ${(My-my)*s}">`;
-for(let i=0;i<N;i++){const a=Math.max(0,i-4),b2=Math.min(N-1,i+4),d=(dd[b2]-dd[a])/100/(b2-a),c=Math.max(-1,Math.min(1,d/.008)),k=Math.abs(c)<.15?"var(--mut)":c>0?"var(--loss)":"var(--gain)",seg=D.segs.findIndex(g=>i*4>=g.a&&i*4<g.b);
+for(let i=0;i<N;i++){const a=Math.max(0,i-4),b2=Math.min(N-1,i+4),d=(dd[b2]-dd[a])/100/(b2-a),c=Math.max(-1,Math.min(1,d/.008)),seg=D.segs.findIndex(g=>i*4>=g.a&&i*4<g.b),k=mm==="sector"&&seg>=0?(x=>Math.abs(x)<.02?"var(--mut)":x>0?"var(--loss)":"var(--gain)")(l.seg[seg][0]-(mode==="ideal"?best[seg]:laps[R].seg[seg][0])):(Math.abs(c)<.15?"var(--mut)":c>0?"var(--loss)":"var(--gain)");
 h+=`<line x1="${X(i)}" y1="${Y(i)}" x2="${X(i+1)}" y2="${Y(i+1)}" stroke="${k}" stroke-width="${seg===hi?11:7}" stroke-linecap="round" opacity="${hi<0||seg===hi?1:.35}"/>`}
-D.segs.forEach((g,j)=>{const i=Math.round(g.dmin/4);h+=`<g data-s="${j}" style="cursor:pointer"><circle cx="${X(i)}" cy="${Y(i)}" r="11" fill="var(--card)" stroke="var(--ink)"/><text x="${X(i)}" y="${Y(i)+3.5}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${g.n}</text></g>`});
+D.segs.forEach((g,j)=>{const i=mm==="sector"?Math.round((g.a+g.b)/8):Math.round(g.dmin/4);h+=`<g data-s="${j}" style="cursor:pointer"><circle cx="${X(i)}" cy="${Y(i)}" r="11" fill="var(--card)" stroke="var(--ink)"/><text x="${X(i)}" y="${Y(i)+3.5}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${g.n}</text></g>`});
 h+=`<rect x="${X(0)-5}" y="${Y(0)-5}" width="10" height="10" fill="var(--ink)" transform="rotate(45 ${X(0)} ${Y(0)})"/></svg>`;$("#map").innerHTML=h;
 document.querySelectorAll("#map g").forEach(g=>g.onclick=()=>{hi=hi==+g.dataset.s?-1:+g.dataset.s;draw()})}
 function chart(){const W=760,px=34,pr=8,l=laps[sel],dd=dl(l),rr=rv(),X=i=>px+(W-px-pr)*i/(N-1);
@@ -89,13 +86,13 @@ sv.onpointermove=e=>{const b=sv.getBoundingClientRect(),i=Math.max(0,Math.min(N-
 t.style.display="block";t.style.left=Math.min(b.width-150,e.clientX-b.left+12)+"px";t.style.top="8px";t.textContent=i*4+" m · "+l.v[i]+" km/h (rif. "+rr[i]+") · Δ "+f2(dd[i]/100)+" s"};
 sv.onpointerleave=()=>{t.style.display="none";$("#cur").setAttribute("opacity",0)}}
 function table(){const l=laps[sel],m=Math.max(.1,...D.segs.map((_,i)=>l.seg[i][0]-rf(i)));
-$("#tb").innerHTML="<tr><th>Settore</th><th>Tempo</th><th>Differenza</th><th></th><th>Cosa osservi</th></tr>"+D.segs.map((g,i)=>{const x=l.seg[i][0]-rf(i);return`<tr class="row ${i===hi?"on":""}" data-s="${i}"><td><b class="num">${g.n}</b></td><td>${f2(l.seg[i][0])}</td><td style="color:${x>0?"var(--loss)":"var(--gain)"}">${Math.abs(x)<.005?"—":(x>0?"+":"−")+f2(Math.abs(x))}</td><td style="width:15%"><div class="bar" style="width:${Math.max(0,x)/m*100}%"></div></td><td>${hint(sel,i)}</td></tr>`}).join("");
+$("#tb").innerHTML="<tr><th>Settore</th><th>Tempo</th><th>Diff. vs "+(mode==="ideal"?"giro ideale":"giro "+R)+"</th><th></th><th>Cosa osservi</th></tr>"+D.segs.map((g,i)=>{const x=l.seg[i][0]-rf(i);return`<tr class="row ${i===hi?"on":""}" data-s="${i}"><td><b class="num">${g.n}</b></td><td>${f2(l.seg[i][0])}</td><td style="color:${x>0?"var(--loss)":"var(--gain)"}">${Math.abs(x)<.005?"—":(x>0?"+":"−")+f2(Math.abs(x))}</td><td style="width:15%"><div class="bar" style="width:${Math.max(0,x)/m*100}%"></div></td><td>${hint(sel,i)}</td></tr>`}).join("");
 document.querySelectorAll("tr.row").forEach(r=>r.onclick=()=>{hi=hi==+r.dataset.s?-1:+r.dataset.s;draw()})}
 function chips(){$("#chips").innerHTML=ids.map(n=>`<button class="chip ${n===sel?"on":""}" data-n="${n}">${n===R?"★ ":""}${n} · ${f2(laps[n].T)}</button>`).join("");
 document.querySelectorAll("#chips .chip").forEach(b=>b.onclick=()=>{sel=+b.dataset.n;draw();$("#cs").textContent="Sto analizzando il giro "+sel+" rispetto al giro "+R+"."})}
-function draw(){const n=mode==="ideal"?"giro ideale":"giro migliore (il "+R+")";kpis();map();chips();chart();table();
+function draw(){const n=mode==="ideal"?"giro ideale":"giro migliore (il "+R+")";kpis();map();chips();chart();table();sugs();lines();document.querySelectorAll("#mm .chip").forEach(b=>{b.classList.toggle("on",b.dataset.m===mm);b.onclick=()=>{mm=b.dataset.m;draw()}});
 $("#sn").textContent=D.sec?"I settori sono quelli impostati sullo strumento.":"In questa sessione lo strumento non ha settori definiti: li ho ricavati io dai picchi di velocità.";
-$("#mn").textContent="Verde: guadagni, rosso: perdi, rispetto al "+n+". Tocca un settore per evidenziarlo.";
+$("#mn").textContent="Verde: guadagni, rosso: perdi, rispetto al "+n+". "+(mm==="sector"?"Ogni settore ha un solo colore (tempo del settore, soglia 0,02 s).":"Il colore mostra l’andamento punto per punto.")+" Tocca un settore per evidenziarlo.";
 $("#cn").textContent="Velocità GPS (azzurro: "+n+") e delta di tempo per distanza. Sopra lo zero stai perdendo.";
 document.querySelectorAll("#mode .chip").forEach(b=>{b.classList.toggle("on",b.dataset.m===mode);b.onclick=()=>{mode=b.dataset.m;draw()}})}
 if(D)setup();
@@ -106,18 +103,104 @@ function refreshS(){S=getKey()?async p=>{const r=await fetch("https://api.anthro
 $("#kb").onclick=()=>{const k=prompt("Incolla la tua chiave API Anthropic. Resta solo su questo dispositivo e a Claude arrivano i numeri riassuntivi del giro, non i file. Lascia vuoto per rimuoverla.","");if(k===null)return;try{k.trim()?localStorage.setItem(KEY,k.trim()):localStorage.removeItem(KEY)}catch(e){}refreshS()};refreshS();
 function add(c,t){const d=document.createElement("div");d.className="m "+c;d.textContent=t;$("#msgs").append(d);$("#msgs").scrollTop=1e9;return d}
 function ctx(){const l=laps[sel],r=laps[R];return JSON.stringify({pista:"circuito kart, "+Math.round(L)+" m, "+D.segs.length+" settori "+(D.sec?"impostati sullo strumento Alfano":"definiti dai picchi di velocità GPS"),giro_analizzato:sel,tempo_s:l.T,giro_migliore:{n:R,tempo_s:r.T},giro_ideale_s:+ideal.toFixed(2),tempi_giri_s:Object.fromEntries(ids.map(n=>[n,laps[n].T])),costanza_dev_std_s:+cons.toFixed(2),
-tratti:D.segs.map((g,i)=>({tratto:g.n,da_m:g.a,a_m:g.b,tempo_giro_s:l.seg[i][0],tempo_giro_migliore_s:r.seg[i][0],tempo_migliore_assoluto_s:best[i],vmin_kmh:[l.seg[i][1],r.seg[i][1]],vpicco_prima_curva_kmh:[l.seg[i][2],r.seg[i][2]],punto_stacco_m:[l.seg[i][3],r.seg[i][3]],v_uscita_kmh:[l.seg[i][4],r.seg[i][4]]})),legenda:"le coppie sono [giro analizzato, giro migliore]"})}
-function local(q){const l=laps[sel],r=D.segs.map((g,i)=>({i,x:l.seg[i][0]-best[i]})).sort((a,b)=>b.x-a.x),m=q.match(/(?:curva|c|settore|s)\s*([1-9]\d?)/i);
-if(m&&D.segs[m[1]-1]){const i=m[1]-1;return D.segs[i].n+", giro "+sel+": +"+f2(l.seg[i][0]-best[i])+" s sul tuo meglio. "+hint(sel,i)+"."}
-return "Nel giro "+sel+" ("+f2(l.T)+" s) perdi di più in "+r.slice(0,2).map(o=>D.segs[o.i].n+" (+"+f2(o.x)+" s: "+hint(sel,o.i)+")").join(" e ")+". Unendo i tuoi migliori tratti il giro ideale è "+f2(ideal)+" s."}
+tratti:D.segs.map((g,i)=>({tratto:g.n,da_m:g.a,a_m:g.b,tempo_giro_s:l.seg[i][0],tempo_giro_migliore_s:r.seg[i][0],tempo_migliore_assoluto_s:best[i],vmin_kmh:[l.seg[i][1],r.seg[i][1]],vpicco_prima_curva_kmh:[l.seg[i][2],r.seg[i][2]],punto_stacco_m:[l.seg[i][3],r.seg[i][3]],v_uscita_kmh:[l.seg[i][4],r.seg[i][4]],giri_centro_uscita_max:[l.seg[i].slice(5,8),r.seg[i].slice(5,8)]})),curve:D.cor||null,rapporti_giri_per_kmh:D.gears?D.gears.c:null,cambi_marcia:{giro_analizzato:l.sh||[],giro_migliore:r.sh||[]},legenda:"curve[i]: dir 1=sinistra −1=destra, ang=gradi di svolta, rad=raggio in metri, gn=metri alla curva successiva; le coppie sono [giro analizzato, giro migliore]; cambi_marcia = [+1 sali o −1 scali, metro, giri prima, giri dopo]; seg indici giri: [centro, uscita, massimo]"})}
+/* ---- motore locale FREE: analista a regole, solo numeri calcolati ---- */
+let focus=-1;
+const nz=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),ORD={primo:1,prima:1,secondo:2,seconda:2,terzo:3,terza:3,quarto:4,quarta:4,quinto:5,quinta:5,sesto:6,sesta:6};
+const good=()=>ids.filter(n=>laps[n].T<=laps[R].T*1.05),sg=d=>(d<0?"−":"+")+f2(Math.abs(d))+" s",sn=i=>D.segs[i].n,bestLapOf=i=>ids.find(n=>laps[n].seg[i][0]===best[i]);
+function secStats(){const gl=good();return D.segs.map((g,i)=>{const t=gl.map(n=>laps[n].seg[i][0]),m=t.reduce((a,b)=>a+b,0)/t.length;return{i,avg:m-best[i],sd:t.length>1?std(t):0}})}
+function adv(n,i,r){r=r||R;const a=laps[n].seg[i],b=laps[r].seg[i],dt=a[0]-b[0];if(n===r)return["è il giro di riferimento per questo settore"];
+const sgn=x=>(x>0?"+":"−")+f1(Math.abs(x))+" km/h",dpk=a[2]-b[2],dv=a[1]-b[1],de=a[4]-b[4],dp=a[3]-b[3],p=[];
+if(Math.abs(dpk)>1.2)p.push("ingresso "+sgn(dpk));if(Math.abs(dv)>.8)p.push("centro curva "+sgn(dv));if(Math.abs(de)>1)p.push("uscita "+sgn(de));
+if(dt<-.02)return["più veloce del giro "+r+" di "+f2(-dt)+" s"+(p.length?" ("+p.join(", ")+" rispetto a quel giro): una velocità più bassa in un punto non è una perdita se il tempo del settore è migliore":"")];
+if(dt<=.02)return["tempo praticamente uguale al giro "+r+(p.length?" ("+p.join(", ")+")":"")];
+const o=[];
+if(dpk<-1.2)o.push("arrivi alla staccata "+f1(-dpk)+" km/h più lento: guarda l’uscita del settore precedente");
+if(dp<-4)o.push("stacchi circa "+Math.round(-dp)+" m prima: prova a ritardare la staccata di 2–3 m alla volta");else if(dp>4)o.push("stacchi circa "+Math.round(dp)+" m dopo: verifica di non entrare troppo veloce");
+if(dv<-.8)o.push("a centro curva sei "+f1(-dv)+" km/h più lento: cerca più velocità di percorrenza");
+if(dv>.8&&de<-1)o.push("porti "+f1(dv)+" km/h in più a centro curva ma esci "+f1(-de)+" km/h più lento: probabile ingresso troppo veloce, sacrifica un po’ di ingresso per uscire prima sul gas");else if(de<-1)o.push("in uscita perdi "+f1(-de)+" km/h: anticipa il gas e cerca un apice più tardivo");
+if(D.gears&&a.length>9){const gx=a[9]-b[9],dx=a[6]-b[6],gm=a[8]-b[8],dm=a[5]-b[5];
+if(gx>0)o.push("esci in "+gn(a[9])+" mentre nel giro "+r+" eri in "+gn(b[9])+": valuta di tenere più a lungo la marcia più bassa");
+else if(gx<0)o.push("in uscita sei ancora in "+gn(a[9])+" a "+a[6]+" giri, mentre nel giro "+r+" eri già in "+gn(b[9])+" ("+b[6]+" giri): cambi più tardi");
+else if(dx<-500)o.push("in uscita hai "+Math.round(-dx)+" giri in meno a parità di marcia: gas in ritardo o ingresso troppo lento");
+if(gm>0&&dm<-600)o.push("a centro curva hai "+Math.round(-dm)+" giri in meno e una marcia più alta: valuta di scalare");
+if(a[7]>=D.gears.rmax*.985&&a[7]>b[7]+200)o.push("arrivi vicino al massimo giri ("+a[7]+"): cambia marcia un po’ prima")}
+return o.length?o:["profilo molto simile al giro "+r+": il distacco è di dettaglio, non di traiettoria"]}
+function secTxt(n,i){const a=laps[n].seg[i],b=laps[R].seg[i],g=D.segs[i];focus=i;
+return sn(i)+" ("+g.a+"–"+g.b+" m), giro "+n+":\n• tempo "+f2(a[0])+" s: "+sg(a[0]-b[0])+" dal giro "+R+", "+sg(a[0]-best[i])+" dal tuo miglior tempo qui (giro "+bestLapOf(i)+")\n• velocità ingresso/minima/uscita: "+f1(a[2])+" · "+f1(a[1])+" · "+f1(a[4])+" km/h (giro "+R+": "+f1(b[2])+" · "+f1(b[1])+" · "+f1(b[4])+")"+(D.gears&&a.length>9?"\n• giri centro/uscita/max: "+a[5]+" · "+a[6]+" · "+a[7]+" (giro "+R+": "+b[5]+" · "+b[6]+" · "+b[7]+"); a centro curva: "+gn(a[8])+(a[8]!==b[8]?" (giro "+R+": "+gn(b[8])+")":""):"")+"\n"+adv(n,i).map(x=>"→ "+x).join("\n")}
+function overview(n){const r=D.segs.map((g,i)=>({i,x:laps[n].seg[i][0]-best[i]})).sort((a,b)=>b.x-a.x);focus=r[0].i;
+return "Giro "+n+" ("+f2(laps[n].T)+" s, "+sg(laps[n].T-laps[R].T)+" dal migliore). Perdita sui tuoi migliori settori:\n"+r.map(o=>"• "+sn(o.i)+": "+(o.x<.005?"—":"+"+f2(o.x)+" s")).join("\n")+"\nParti da "+sn(r[0].i)+": "+adv(n,r[0].i).join("; ")+"."}
+function whyLap(n){if(n===R)return "Il giro "+n+" è il tuo migliore ("+f2(laps[n].T)+" s): non c’è una perdita da spiegare.";
+const x=D.segs.map((g,i)=>laps[n].seg[i][0]-laps[R].seg[i][0]),big=x.filter(v=>v>.1).length,k=x.indexOf(Math.max(...x));focus=k;
+return "Il giro "+n+" è "+sg(x.reduce((a,b)=>a+b,0))+" dal migliore.\n"+(big>=Math.ceil(x.length*.75)?"La perdita è distribuita su "+big+" settori su "+x.length+": di solito indica traffico, un errore a inizio giro o un calo generale (gomme, motore), più che un punto preciso.":"La perdita è concentrata in "+sn(k)+" ("+sg(x[k])+"): "+adv(n,k).join("; ")+".")+"\nDettaglio: "+x.map((v,i)=>sn(i)+" "+sg(v)).join(" · ")}
+function compareLaps(a,b){const x=D.segs.map((g,i)=>laps[a].seg[i][0]-laps[b].seg[i][0]);
+return "Giro "+a+" ("+f2(laps[a].T)+" s) contro giro "+b+" ("+f2(laps[b].T)+" s): "+sg(laps[a].T-laps[b].T)+".\n"+x.map((v,i)=>"• "+sn(i)+": "+sg(v)+", velocità minima "+f1(laps[a].seg[i][1])+" contro "+f1(laps[b].seg[i][1])+" km/h").join("\n")}
+function consist(){const st=secStats(),gl=good(),w=[...st].sort((a,b)=>b.sd-a.sd)[0];
+return "Costanza: dev. standard dei giri buoni "+f2(std(gl.map(n=>laps[n].T)))+" s ("+gl.length+" giri entro il 5% dal migliore).\n"+st.map(o=>"• "+sn(o.i)+": variazione "+f2(o.sd)+" s, in media "+f2(o.avg)+" s sopra il tuo miglior tempo").join("\n")+"\nIl settore meno ripetibile è "+sn(w.i)+": lì c’è margine già solo ripetendo il tuo meglio."}
+function trend(){const b=laps[R].T,after=ids.slice(ids.indexOf(R)+1);let o="Tempi: "+ids.map(n=>n+" → "+f2(laps[n].T)).join(" · ")+".\nDal giro "+ids[0]+" al migliore ("+R+") guadagni "+f2(laps[ids[0]].T-b)+" s.";
+if(after.length){const a=after.map(n=>laps[n].T-b);o+=" Dopo il migliore i giri sono tra "+sg(Math.min(...a))+" e "+sg(Math.max(...a))+": "+(a[a.length-1]>.5?"l’ultimo è molto più lento, controlla traffico, gomme o stanchezza.":"il passo resta vicino al tuo meglio.")}return o}
+function idealTxt(){return "Giro ideale "+f2(ideal)+" s, cioè "+f2(laps[R].T-ideal)+" s sotto il tuo migliore ("+f2(laps[R].T)+" s).\n"+D.segs.map((g,i)=>"• "+sn(i)+": "+f2(best[i])+" s (giro "+bestLapOf(i)+")").join("\n")+"\nSe i migliori settori vengono da giri diversi, il margine è alla portata ma serve ripetibilità."}
+function plan(){const st=secStats(),a=[...st].sort((x,y)=>y.avg-x.avg)[0],v=[...st].sort((x,y)=>y.sd-x.sd)[0],n=sel!==R?sel:(good().filter(k=>k!==R).pop()||R);focus=a.i;
+return "Per il prossimo turno:\n1. "+sn(a.i)+": è dove in media perdi di più dal tuo meglio ("+f2(a.avg)+" s). "+(t=>t[0].toUpperCase()+t.slice(1))(adv(n,a.i)[0])+".\n2. "+(v.i===a.i?"Sempre in "+sn(v.i)+": è anche il meno ripetibile":sn(v.i)+": è il meno ripetibile")+" (variazione "+f2(v.sd)+" s): ripeti la stessa linea e gli stessi punti di staccata per fissarla.\n3. Unire i tuoi migliori settori vale "+f2(laps[R].T-ideal)+" s: l’obiettivo realistico è il giro ideale."}
+function vmaxTxt(n){const f=k=>{const v=laps[k].v;return Math.max(...v)+" km/h a circa "+v.indexOf(Math.max(...v))*4+" m"};return "Velocità massima, giro "+n+": "+f(n)+(n!==R?" (giro "+R+": "+f(R)+")":"")+"."}
+function metric(n,w){const cfg={brake:["Inizio frenata (− = prima, + = dopo) e velocità di ingresso rispetto al giro "+R,(a,b)=>{const r=Math.round(a[3]-b[3]);return (r===0?"stesso punto":(r>0?"+":"−")+Math.abs(r)+" m")+" · ingresso "+f1(a[2])+" ("+f1(b[2])+") km/h"}],exit:["Velocità di uscita rispetto al giro "+R,(a,b)=>f1(a[4])+" km/h ("+f1(b[4])+", "+(a[4]-b[4]>=0?"+":"−")+f1(Math.abs(a[4]-b[4]))+")"],mid:["Velocità minima a centro curva rispetto al giro "+R,(a,b)=>f1(a[1])+" km/h ("+f1(b[1])+", "+(a[1]-b[1]>=0?"+":"−")+f1(Math.abs(a[1]-b[1]))+")"]}[w];
+return cfg[0]+", giro "+n+":\n"+D.segs.map((g,i)=>"• "+sn(i)+": "+cfg[1](laps[n].seg[i],laps[R].seg[i])).join("\n")+"\nChiedimi un settore per il dettaglio, per esempio “settore "+(focus>=0?focus+1:1)+"”."}
+const gn=i=>{const k=D.gears.k;return k===1?"unica marcia":k===2?["marcia bassa","marcia alta"][i]:k===3?["marcia bassa","marcia media","marcia alta"][i]:"rapporto "+(i+1)};
+const secOf=d=>{const i=D.segs.findIndex(g=>d>=g.a&&d<g.b);return sn(i<0?D.segs.length-1:i)};
+const shTxt=sh=>sh.length?sh.map(e=>(e[0]>0?"sali":"scali")+" a "+e[1]+" m ("+secOf(e[1])+"), giri "+e[2]+" → "+e[3]).join("; "):"nessun cambio";
+function gearTxt(n){const G=D.gears;if(!G)return "In questa sessione non trovo i giri motore: non posso valutare le marce.";const l=laps[n],b=laps[R];
+let o="Rapporti riconosciuti: "+G.c.map((c,i)=>gn(i)+" (≈"+Math.round(c)+" giri per km/h)").join(", ")+(G.k>1?". Li ricavo dal rapporto giri/velocità, quindi non so che numero di marcia siano.":". Nei dati vedo un solo rapporto: non emergono cambi.")+"\nMassimo giri visto: "+G.rmax+".\nGiro "+n+": "+shTxt(l.sh)+(n!==R?"\nGiro "+R+": "+shTxt(b.sh):"");
+if(n!==R&&l.sh.length&&b.sh.length){const ups=l.sh.filter(e=>e[0]>0),ub=b.sh.filter(e=>e[0]>0);ups.forEach((e,i)=>{const f=ub[i];if(f){const d=e[2]-f[2];if(d<-300)o+="\n→ cambi marcia "+Math.round(-d)+" giri prima del giro "+R+" ("+secOf(e[1])+"): dopo il cambio scendi a "+e[3]+" giri, forse sotto la zona utile del motore";else if(d>300)o+="\n→ cambi marcia "+Math.round(d)+" giri dopo il giro "+R+" ("+secOf(e[1])+"): ipotesi: oltre il regime di massima potenza, prova a cambiare prima"}});if(l.sh.length!==b.sh.length)o+="\n→ fai "+l.sh.length+" cambi contro "+b.sh.length+" del giro "+R+": controlla dove cambi in più."}
+return o+"\nSenza la curva di potenza del tuo motore confronto i giri con il tuo giro migliore. Chiedimi un settore per giri e marcia a centro curva e in uscita."}
+/* ---- traiettoria per curva (indicazioni generali + dati) ---- */
+const ARR=d=>d>0?"↰":"↱",DIRN=d=>d>0?"sinistra":"destra",LNOTE="Indicazione generale di tecnica di guida: non vedo larghezza e grip della pista, quindi è un punto di partenza da verificare in pista.";
+function lineInfo(i,n){const c=D.cor[i],q=D.cor.length,nx=D.cor[(i+1)%q],cls=c.ang>=110?"tornantino":c.ang>=60?"curva media":"curva veloce",bst=c.gp>=60,afs=c.gn>=60&&c.dvn>=15,acl=c.gn<60,l=laps[n],r=laps[R];
+const t=ARR(c.dir)+" "+sn(i)+" · curva a "+DIRN(c.dir)+" · circa "+c.ang+"° · raggio ~"+(c.rad>=999?"ampio":c.rad+" m")+" · "+cls;
+const after=acl?"un’altra curva a "+c.gn+" m ("+(nx.dir===c.dir?"stessa direzione":"direzione opposta")+")":afs?(c.st?"un rettilineo di circa "+c.gn+" m":"un tratto veloce di circa "+c.gn+" m"+(c.cv>35?" con qualche piega (circa "+c.cv+"° di svolta in totale)":""))+" (+"+c.dvn+" km/h)":"un tratto veloce di "+c.gn+" m";
+const tip=[bst?(cls==="curva veloce"?"mantieni la velocità: scegli la traiettoria più dritta e frena poco":"frena prima di inserire, il più possibile a ruote dritte e partendo largo, poi rilascia il freno progressivamente mentre inserisci"):"dipende dall’uscita della curva precedente (a "+c.gp+" m): non forzare e tieni la linea pulita",
+afs?(cls==="tornantino"?"tardivo, circa a due terzi della curva":cls==="curva media"?"medio-tardivo":"geometrico, a circa metà curva"):acl?"tardivo e poco insistito: la curva dopo è vicina e serve una buona uscita":"medio",
+afs?(!c.st&&c.cv>35?"larga, gas pieno appena la direzione lo permette; dopo ci sono pieghe, quindi non allargare più del necessario":"larga, gas pieno appena la direzione lo permette: è dove guadagni di più"):acl?"verso l’esterno quel che basta per impostare la curva successiva":"pulita, senza allargare troppo"];
+const d=[];
+if(n===R)d.push("stai guardando il giro migliore: seleziona un altro giro per confrontare la linea");
+else{d.push("tempo del settore "+sg(l.seg[i][0]-r.seg[i][0])+" dal giro "+R);
+if(l.am&&r.am){const da=l.am[i]-r.am[i];d.push(Math.abs(da)>=3?"il punto più lento è "+Math.round(Math.abs(da))+" m "+(da>0?"dopo":"prima")+" di quello del giro "+R+(da<0&&(afs||acl)?": apice più anticipato del tuo migliore, prova a ritardarlo":""):"il punto più lento coincide con quello del giro "+R)}
+if(l.of&&r.of){const df=[];["ingresso","apice","uscita"].forEach((nm,k)=>{const x=c.dir*(l.of[i][k]-r.of[i][k]);if(Math.abs(x)>=1)df.push(nm+" "+f1(Math.abs(x))+" m più "+(x>0?"dentro":"fuori")+" del giro "+R)});d.push(df.length?"linea: "+df.join(", ")+" (stima GPS)":"linea: differenze sotto 1 m, non distinguibili dal rumore del GPS")}}
+return{t,after,tip,d,v:"Prova una variazione alla volta (per esempio l’apice 2 m più tardi) e guarda il tempo di "+sn(i)+" e la velocità di uscita ("+f1(l.seg[i][4])+" km/h nel giro "+n+")."}}
+function lines(){const el=$("#ln");if(!D.cor){el.innerHTML="";return}
+el.innerHTML=D.cor.map((c,i)=>{const o=lineInfo(i,sel);return`<div class="cor ${i===hi?"on":""}" data-s="${i}"><b class="num">${o.t}</b><div class="note">Dopo: ${o.after}</div><div style="margin-top:4px">Ingresso: ${o.tip[0]}.<br>Apice: ${o.tip[1]}.<br>Uscita: ${o.tip[2]}.</div><div class="note" style="margin-top:6px">${o.d.join(" · ")}</div><div class="note"><i>${o.v}</i></div></div>`}).join("");
+el.querySelectorAll(".cor").forEach(e=>e.onclick=()=>{hi=hi==+e.dataset.s?-1:+e.dataset.s;draw()})}
+function lineChat(n,k){if(!D.cor)return "Per la traiettoria servono i dati GPS di una sessione caricata.";
+const one=i=>{const o=lineInfo(i,n);focus=i;return o.t+"\nDopo: "+o.after+"\n• Ingresso: "+o.tip[0]+"\n• Apice: "+o.tip[1]+"\n• Uscita: "+o.tip[2]+(o.d.length?"\n"+o.d.map(x=>"→ "+x).join("\n"):"")+"\n"+o.v};
+if(k>=0)return one(k)+"\n"+LNOTE;
+return "Linee in sintesi (indicazione generale):\n"+D.cor.map((c,i)=>{const o=lineInfo(i,n);return "• "+o.t.split(" · ").slice(0,3).join(" · ")+": apice "+o.tip[1]}).join("\n")+"\nChiedimi una curva per il dettaglio, per esempio “traiettoria curva 2”.\n"+LNOTE}
+const HELP="Posso analizzare il giro selezionato (o un giro che nomini). Prova: “Dove perdo di più?”, “Come miglioro il settore 2?”, “Perché il giro 15 è lento?”, “Confronta giro 14 e giro 11”, “Frenata”, “Uscita”, “Sono costante?”, “Giro ideale”, “Cosa provo al prossimo turno?”, “Velocità massima”, “Quando cambio marcia?”, “Traiettoria curva 2”.";
+function local(q){if(!D)return "Prima carica lo zip di una sessione.";const s=nz(q);
+const lm=[...s.matchAll(/giro\s*(\d+)|\bg(\d+)\b/g)].map(m=>+(m[1]||m[2])).filter(k=>laps[k]),sm=s.match(/\b(?:settore|curva|sett|s|c)\s*(\d{1,2})\b/),om=s.match(/\b(primo|prima|secondo|seconda|terzo|terza|quarto|quarta|quinto|quinta|sesto|sesta)\s+(?:settore|curva)/);
+let si=-1;if(sm&&D.segs[sm[1]-1])si=sm[1]-1;else if(om&&D.segs[ORD[om[1]]-1])si=ORD[om[1]]-1;else if(/ultim[oa]\s+(?:settore|curva)/.test(s))si=D.segs.length-1;
+let pre="";if(lm.length===1&&lm[0]!==sel){sel=lm[0];draw();pre="(Passo al giro "+sel+".)\n"}const n=sel,k=si>=0?si:(/^(e|ed|anche)\s|\bquel|\bli\b|\bstess/.test(s)&&focus>=0?focus:-1);if(si>=0)focus=si;
+if(/\b(aiuto|ciao|salve|cosa sai|cosa puoi|come funzion)/.test(s))return HELP;
+if(/(traiettor|\blinea\b|apice|come affront|come imposto)/.test(s))return pre+lineChat(n,k);
+if(/(marcia|marce|rapport|rpm|giri motore|regime|limitatore|scalare|scalo|cambio|cambi|cambiare)/.test(s))return pre+(k>=0?secTxt(n,k):gearTxt(n));
+if(lm.length>=2)return compareLaps(lm[0],lm[1]);
+if(/(ideal|teoric|potenzial|margine|migliori settor)/.test(s))return idealTxt();
+if(/(costan|regolar|ripetib|variabil|stabil)/.test(s))return consist();
+if(/(tempi|elenco|classifica|lista|trend|passo|degrad|gomm|stint|andamento)/.test(s))return trend();
+if(/(prossim|consigli|cosa provo|cosa devo|piano|esercizi|strategia)/.test(s))return plan();
+if(/(lent|peggio|piu alto|come mai|perche.*(giro|tempo))/.test(s)&&!/dove/.test(s))return pre+whyLap(n);
+if(/(velocita massima|vmax|rettilineo|punta)/.test(s))return pre+vmaxTxt(n);
+const w=/(frenat|stacc)/.test(s)?"brake":/(uscit|accelera|trazione|\bgas\b)/.test(s)?"exit":/(centro curva|percorrenza|apice|velocita minima|\bminima)/.test(s)?"mid":"";
+if(w&&k>=0)return pre+secTxt(n,k);if(w)return pre+metric(n,w);
+if(k>=0&&si>=0)return pre+secTxt(n,si);
+return pre+overview(n)+(/(dove|perd|miglior|priorit|punt)/.test(s)?"":"\n"+HELP)}
+function sugs(){const st=secStats().sort((a,b)=>b.avg-a.avg),sl=(ids.slice(ids.indexOf(R)+1).length?ids.slice(ids.indexOf(R)+1):ids).reduce((a,b)=>laps[b].T>laps[a].T?b:a),q=["Dove perdo di più?","Come miglioro il settore "+(st[0].i+1)+"?",sl!==R?"Perché il giro "+sl+" è lento?":"Come sono i miei tempi?","Cosa provo al prossimo turno?",D.gears&&D.gears.k>1?"Quando cambio marcia?":"Sono costante?"];
+$("#sug").innerHTML=q.map(t=>`<button class="chip" type="button">${t}</button>`).join("");document.querySelectorAll("#sug .chip").forEach(b=>b.onclick=()=>ask(b.textContent))}
+
 async function ask(q){if(!D){add("u",q);add("a","Prima carica lo zip di una sessione con il pulsante in alto.");return}add("u",q);const b=add("a","…");let tx="",err="";
 if(S){try{const hist=H.slice(-6).map(x=>x.r+": "+x.c).join("\n");
 const r=await S("Sei un ingegnere di pista di kart, parli in italiano con un pilota. Usa SOLO i dati JSON qui sotto, non inventare numeri e non fare calcoli che non sono nei dati. Indica sempre che le cause sono ipotesi, perché mancano i canali di acceleratore e freno. Rispondi in massimo 110 parole, in testo semplice senza markdown, con azioni concrete per curva.\nDATI: "+ctx()+"\nCONVERSAZIONE:\n"+hist+"\nPilota: "+q,{cache:false,onText:({text})=>{b.textContent=text}});tx=r.text}catch(e){err=e.message||"Errore di rete"}}
 if(!tx){tx=local(q)+(err?"\n\n("+err+" — risposta dal motore locale.)":"");b.textContent=tx}
 H.push({r:"Pilota",c:q},{r:"Ingegnere",c:tx});$("#msgs").scrollTop=1e9}
 $("#f").onsubmit=e=>{e.preventDefault();const q=$("#q").value.trim();if(q){$("#q").value="";ask(q)}};
-$("#sug").innerHTML=["Dove perdo di più?","Come miglioro il settore 3?","Perché il giro 15 è lento?","Come arrivo al giro ideale?"].map(t=>`<button class="chip">${t}</button>`).join("");
-document.querySelectorAll("#sug .chip").forEach(b=>b.onclick=()=>ask(b.textContent));
 if(D){greet();draw()}else add("a","Ciao! Carica lo zip di una sessione con “Carica sessione” in alto e ti aiuto a capire dove migliorare.");
 function greet(){add("a","Ciao! Ho letto "+ids.length+" giri validi: il migliore è il "+R+" ("+f2(laps[R].T)+" s) e unendo i tuoi migliori settori si scende a "+f2(ideal)+" s. Scegli un giro e chiedimi dove e come migliorare.")}
 /* ---- parser Alfano (gira nel browser, nessun dato lascia il telefono) ---- */
@@ -126,21 +209,26 @@ function rs(xs,ys,gr){const o=new Float64Array(gr.length);let k=0;for(let j=0;j<
 function sm5(a){const n=a.length,o=new Float64Array(n),r=k=>k<0?-1-k:k>=n?2*n-1-k:k;for(let i=0;i<n;i++){let s=0;for(let d=-2;d<=2;d++)s+=a[r(i+d)];o[i]=s/5}return o}
 function minima(v,prom){const n=v.length,y=Array.from(v,x=>-x),pk=[];
 for(let i=1;i<n-1;i++){if(y[i]>y[i-1]&&y[i]>=y[i+1]){let j=i;while(j<n-1&&y[j+1]===y[j])j++;if(j<n-1&&y[j+1]<y[j]){const p=Math.floor((i+j)/2);let lm=y[p],a=p-1;while(a>=0&&y[a]<=y[p]){lm=Math.min(lm,y[a]);a--}let rm=y[p],b=p+1;while(b<n&&y[b]<=y[p]){rm=Math.min(rm,y[b]);b++}const pr=y[p]-Math.max(lm,rm);if(pr>=prom)pk.push([p,pr])}i=j}}return pk}
-function parseLap(txt){const R=txt.split(/\r?\n/).filter(x=>x.trim()),h=R[0].split(",").map(x=>x.trim()),iV=h.indexOf("Speed GPS"),iA=h.indexOf("Lat."),iO=h.indexOf("Lon."),iP=h.indexOf("Partiel");
+function gears(a){if(a.length<200)return null;const s=[...a].sort((x,y)=>x-y);
+for(let k=4;k>=2;k--){let c=Array.from({length:k},(_,i)=>s[Math.floor((i+.5)*s.length/k)]),cnt;
+for(let it=0;it<40;it++){const sm=Array(k).fill(0);cnt=Array(k).fill(0);for(const x of s){let b=0;for(let m=1;m<k;m++)if(Math.abs(x-c[m])<Math.abs(x-c[b]))b=m;sm[b]+=x;cnt[b]++}c=c.map((v,m)=>cnt[m]?sm[m]/cnt[m]:v)}
+const o=c.map((v,m)=>({v,n:cnt[m]})).sort((x,y)=>y.v-x.v);
+if(o.every((e,i)=>e.n>=s.length*.04&&(i===0||o[i-1].v/e.v>=1.18)))return{k,c:o.map(e=>+e.v.toFixed(1)),sh:o.map(e=>+(e.n/s.length).toFixed(2))}}return null}
+function parseLap(txt){const R=txt.split(/\r?\n/).filter(x=>x.trim()),h=R[0].split(",").map(x=>x.trim()),iV=h.indexOf("Speed GPS"),iA=h.indexOf("Lat."),iO=h.indexOf("Lon."),iP=h.indexOf("Partiel"),iR=h.indexOf("RPM");
 if(iV<0||iA<0||iO<0)throw new Error("In un file LAP mancano le colonne Speed GPS, Lat. o Lon.");
-const v=[],la=[],lo=[],pt=[];for(let i=1;i<R.length;i++){const c=R[i].split(","),a=+c[iV],b=+c[iA],d=+c[iO];if(c[iV]!==""&&isFinite(a)&&isFinite(b)&&isFinite(d)){v.push(a/10);la.push(b*1e-6);lo.push(d*1e-6);pt.push(iP>=0?+c[iP]:0)}}return{v,la,lo,pt}}
+const v=[],la=[],lo=[],pt=[],rp=[];for(let i=1;i<R.length;i++){const c=R[i].split(","),a=+c[iV],b=+c[iA],d=+c[iO];if(c[iV]!==""&&isFinite(a)&&isFinite(b)&&isFinite(d)){v.push(a/10);la.push(b*1e-6);lo.push(d*1e-6);pt.push(iP>=0?+c[iP]:0);rp.push(iR>=0&&isFinite(+c[iR])?+c[iR]:0)}}return{v,la,lo,pt,rp}}
 function parseSum(txt){const R=txt.split(/\r?\n/).filter(x=>x.trim()),f=R[0].split(",").map(x=>x.trim()),h=R[1].split(",").map(x=>x.trim()),i=h.indexOf("time lap"),T={};
 for(let k=2;k<R.length;k++){const c=R[k].split(","),n=+c[0],t=+c[i]/1000;if(n>0&&t>0)T[n]=t}
 return{T,date:(f[0]||"").replace(/-/g,"/"),time:f[1]||"",track:(f[4]||"").replace(/^\*P\*\s*/,"").replace(/\s+/g," "),drv:f[5]||"—",dev:(f[11]||"Alfano")+(f[3]?" · SN"+f[3]:"")}}
 function build(raw,sum){
 const ns=Object.keys(raw).map(Number).sort((a,b)=>a-b),lat0=raw[ns[0]].la[0],lon0=raw[ns[0]].lo[0],cs=Math.cos(lat0*Math.PI/180),P={};
 for(const n of ns){const r=raw[n],m=r.v.length;if(m<20)continue;const x=r.lo.map(o=>(o-lon0)*K*cs),y=r.la.map(a=>(a-lat0)*K),s=[0];for(let i=1;i<m;i++)s.push(s[i-1]+Math.hypot(x[i]-x[i-1],y[i]-y[i-1]));
-const T=(sum&&sum.T[n])||m/10;P[n]={x,y,s,pt:r.pt,v:r.v,T,t:r.v.map((_,i)=>T*i/(m-1))}}
+const T=(sum&&sum.T[n])||m/10;P[n]={x,y,s,pt:r.pt,rp:r.rp,v:r.v,T,t:r.v.map((_,i)=>T*i/(m-1))}}
 const all=Object.keys(P).map(Number),dm=med(all.map(n=>P[n].s[P[n].s.length-1])),tm=med(all.map(n=>P[n].T));
 const ok=all.filter(n=>Math.abs(P[n].s[P[n].s.length-1]/dm-1)<.05&&P[n].T<=tm*1.3&&P[n].T>=tm*.7);
 if(ok.length<3)throw new Error("Servono almeno 3 giri completi e regolari.");
 const R=ok.reduce((a,b)=>P[b].T<P[a].T?b:a),pr=P[R],Lr=pr.s[pr.s.length-1],g=[];for(let d=0;d<Lr;d+=2)g.push(d);
-const Q={};for(const n of ok){const p=P[n],sc=Lr/p.s[p.s.length-1],s=p.s.map(a=>a*sc);p.bs=[];if(p.pt&&p.pt.length===p.s.length)for(let i=1;i<p.pt.length;i++)if(p.pt[i]!==p.pt[i-1])p.bs.push(s[i]);Q[n]={v:rs(s,p.v,g),t:rs(s,p.t,g)}}
+const Q={};for(const n of ok){const p=P[n],sc=Lr/p.s[p.s.length-1],s=p.s.map(a=>a*sc);p.bs=[];if(p.pt&&p.pt.length===p.s.length)for(let i=1;i<p.pt.length;i++)if(p.pt[i]!==p.pt[i-1])p.bs.push(s[i]);Q[n]={v:rs(s,p.v,g),t:rs(s,p.t,g),r:rs(s,p.rp,g),x:rs(s,p.x,g),y:rs(s,p.y,g)}}
 const gx=rs(pr.s,pr.x,g),gy=rs(pr.s,pr.y,g),vs=sm5(Q[R].v);
 const nG=g.length;let pk,bd=[0],sec=false;const cnt={};ok.forEach(n=>{const k=P[n].bs.length;cnt[k]=(cnt[k]||0)+1});
 const nb=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
@@ -150,14 +238,28 @@ if(!sec){pk=minima(vs,6);if(pk.length>12)pk=pk.sort((a,b)=>b[1]-a[1]).slice(0,12
 if(!pk.length)throw new Error("Non riesco a individuare i settori: profilo di velocità troppo piatto.");
 for(let k=0;k<pk.length-1;k++){let b=pk[k];for(let i=pk[k];i<=pk[k+1];i++)if(vs[i]>vs[b])b=i;bd.push(b)}bd.push(nG-1)}
 const segs=pk.map((p,k)=>({n:"S"+(k+1),a:g[bd[k]],b:g[bd[k+1]],dmin:g[p],i0:bd[k],i1:bd[k+1],im:p}));
-const out=ok.map(n=>{const q=Q[n],v=sm5(q.v),sg=segs.map(s=>{const lo=Math.max(s.i0,s.im-8),hi=Math.min(s.i1,s.im+8);let j=lo;for(let i=lo;i<=hi;i++)if(v[i]<v[j])j=i;let ip=s.i0;for(let i=s.i0;i<=j;i++)if(v[i]>v[ip])ip=i;const ie=Math.min(s.i1,j+15);
-return[+(q.t[s.i1]-q.t[s.i0]).toFixed(3),+v[j].toFixed(1),+v[ip].toFixed(1),g[ip],+v[ie].toFixed(1)]});return{n,T:P[n].T,seg:sg}});
+const sm3=a=>{const n=a.length,o=new Float64Array(n);for(let i=0;i<n;i++)o[i]=(a[Math.max(0,i-1)]+a[i]+a[Math.min(n-1,i+1)])/3;return o},sx=sm3(gx),sy=sm3(gy),th=[];
+for(let j=0;j<nG;j++){const a=Math.max(0,j-2),b=Math.min(nG-1,j+2);th.push(Math.atan2(sy[b]-sy[a],sx[b]-sx[a]))}
+for(let j=1;j<nG;j++){while(th[j]-th[j-1]>Math.PI)th[j]-=2*Math.PI;while(th[j]-th[j-1]<-Math.PI)th[j]+=2*Math.PI}
+const circ=i=>{const k=4,a=Math.max(0,i-k),b=Math.min(nG-1,i+k),A=Math.hypot(sx[i]-sx[a],sy[i]-sy[a]),B=Math.hypot(sx[b]-sx[i],sy[b]-sy[i]),C=Math.hypot(sx[b]-sx[a],sy[b]-sy[a]),ar=Math.abs((sx[i]-sx[a])*(sy[b]-sy[a])-(sy[i]-sy[a])*(sx[b]-sx[a]))/2;return ar>1e-6?A*B*C/(4*ar):999};
+const nsg=segs.length,cor=segs.map((s,i)=>{const nx=segs[(i+1)%nsg],pv=segs[(i+nsg-1)%nsg],gn=((nx.dmin-s.dmin)+Lr)%Lr||Lr,gp=((s.dmin-pv.dmin)+Lr)%Lr||Lr,w=Math.max(3,Math.min(10,Math.floor(Math.min(gn,gp)/4))),
+ang=(th[Math.min(nG-1,s.im+w)]-th[Math.max(0,s.im-w)])*180/Math.PI;let mx=vs[s.im];for(let j=s.im;j!==nx.im;j=(j+1)%nG)mx=Math.max(mx,vs[j]);
+let cv=0;const a0=s.im+12,a1=(nx.im<=s.im?nx.im+nG:nx.im)-12;for(let j=a0;j<a1;j++)if(j%nG!==nG-1)cv+=Math.abs(th[(j+1)%nG]-th[j%nG])*180/Math.PI;
+return{st:gn-48>=36&&cv<=35,cv:Math.round(cv),dir:ang>=0?1:-1,ang:Math.round(Math.abs(ang)),rad:Math.min(999,Math.round(circ(s.im))),gn:Math.round(gn),gp:Math.round(gp),dvn:Math.round(mx-vs[s.im])}});
+const gc={};let G=null;
+if(ok.some(n=>Q[n].r.some(x=>x>1000))){const rat=[];ok.forEach(n=>{const q=Q[n];for(let j=0;j<nG;j++)if(q.v[j]>35&&q.r[j]>3000)rat.push(q.r[j]/q.v[j])});
+G=gears(rat)||{k:1,c:[+med(rat).toFixed(1)],sh:[1]};G.rmax=Math.round(Math.max(...ok.map(n=>Math.max(...Q[n].r))));
+ok.forEach(n=>{const q=Q[n],gi=[];for(let j=0;j<nG;j++){const x=q.r[j]/Math.max(q.v[j],1);let b=0;for(let m=1;m<G.c.length;m++)if(Math.abs(x-G.c[m])<Math.abs(x-G.c[b]))b=m;gi.push(b)}
+gc[n]=gi.map((_,j)=>{const w=gi.slice(Math.max(0,j-3),j+4).sort((a,b)=>a-b);return w[w.length>>1]})})}
+const shifts=n=>{const q=Q[n],m=gc[n],o=[];if(!m)return o;for(let j=4;j<nG-4;j++)if(m[j]!==m[j-1]&&q.v[j]>40)o.push([m[j]>m[j-1]?1:-1,g[j],Math.round(Math.max(...q.r.slice(Math.max(0,j-6),j))),Math.round(q.r.slice(j+2,j+6).reduce((a,b)=>a+b,0)/4)]);return o};
+const out=ok.map(n=>{const q=Q[n],v=sm5(q.v),am=[],sg=segs.map(s=>{const lo=Math.max(s.i0,s.im-8),hi=Math.min(s.i1,s.im+8);let j=lo;for(let i=lo;i<=hi;i++)if(v[i]<v[j])j=i;am.push(g[j]);let ip=s.i0;for(let i=s.i0;i<=j;i++)if(v[i]>v[ip])ip=i;const ie=Math.min(s.i1,j+15);
+return[+(q.t[s.i1]-q.t[s.i0]).toFixed(3),+v[j].toFixed(1),+v[ip].toFixed(1),g[ip],+v[ie].toFixed(1),...(G?[Math.round(q.r[j]),Math.round(q.r[ie]),Math.round(Math.max(...q.r.slice(s.i0,s.i1+1))),gc[n][j],gc[n][ie]]:[])]});return{n,T:P[n].T,seg:sg,sh:shifts(n),am,of:segs.map(s=>[-10,0,10].map(d=>{const j=Math.min(nG-1,Math.max(0,s.im+d));return +((q.x[j]-sx[j])*-Math.sin(th[j])+(q.y[j]-sy[j])*Math.cos(th[j])).toFixed(1)}))}});
 const bt=segs.map((_,i)=>out.reduce((a,o)=>o.seg[i][0]<a.seg[i][0]?o:a).n),it=new Float64Array(nG);let cum=0;
 segs.forEach((s,i)=>{const t=Q[bt[i]].t;for(let j=s.i0;j<=s.i1;j++)it[j]=cum+t[j]-t[s.i0];cum+=t[s.i1]-t[s.i0]});
 const ev=a=>a.filter((_,i)=>i%2===0);
 out.forEach(o=>{const q=Q[o.n];o.v=ev(Array.from(q.v,x=>Math.round(x)));o.d=ev(Array.from(q.t,(t,j)=>Math.round((t-Q[R].t[j])*100)));o.di=ev(Array.from(q.t,(t,j)=>Math.round((t-it[j])*100)))});
 const iv=out[0].v.map((_,j)=>{const i=segs.findIndex(s=>s.a<=j*4&&j*4<s.b);return out.find(o=>o.n===bt[i<0?segs.length-1:i]).v[j]});
-return{sec,ref:R,L:+Lr.toFixed(1),segs:segs.map(s=>({n:s.n,a:s.a,b:s.b,dmin:s.dmin})),laps:out,g:{x:ev(Array.from(gx,a=>+a.toFixed(1))),y:ev(Array.from(gy,a=>+a.toFixed(1)))},iv,dev:sum?sum.dev:"Alfano",drv:sum?sum.drv:"—",date:sum?sum.date:""}}
+return{cor,gears:G,sec,ref:R,L:+Lr.toFixed(1),segs:segs.map(s=>({n:s.n,a:s.a,b:s.b,dmin:s.dmin})),laps:out,g:{x:ev(Array.from(gx,a=>+a.toFixed(1))),y:ev(Array.from(gy,a=>+a.toFixed(1)))},iv,dev:sum?sum.dev:"Alfano",drv:sum?sum.drv:"—",date:sum?sum.date:""}}
 if(typeof module!=="undefined")module.exports={parseLap,parseSum,build};
 
 /* caricamento zip */
@@ -177,6 +279,6 @@ ss.onchange=()=>openS(ss.value).catch(e=>say(e.message||"Sessione non valida",tr
 async function openS(k){const s=SES[k],raw={};say("Analizzo la sessione…");
 for(const n of Object.keys(s.laps))raw[n]=parseLap(await s.laps[n].async("string"));
 const nd=build(raw,s.sum?parseSum(await s.sum.async("string")):null);
-D=nd;setup();hi=-1;mode="best";H.length=0;$("#msgs").innerHTML="";$("#m3").textContent="I tuoi dati";$("#empty").hidden=true;$("main").hidden=false;draw();greet();
+D=nd;setup();hi=-1;mode="best";H.length=0;focus=-1;$("#msgs").innerHTML="";$("#m3").textContent="I tuoi dati";$("#empty").hidden=true;$("main").hidden=false;draw();greet();
 say("Caricati "+nd.laps.length+" giri validi e "+nd.segs.length+" settori. I dati restano sul telefono.")}
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script></body></html>
