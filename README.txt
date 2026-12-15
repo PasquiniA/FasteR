@@ -1,28 +1,32 @@
-FasteR - come metterla online con GitHub Pages
-================================================
-1. Su github.com: "+" in alto a destra > New repository. Nome: faster. Pubblico. Crea.
-2. Nel repository: "uploading an existing file". Trascina TUTTI i file di questa cartella
-   (index.html, sw.js, manifest.webmanifest, jszip.min.js, le icone icon-*.png). Non il file .zip. Poi "Commit changes".
-3. Settings > Pages > Source: "Deploy from a branch" > Branch: main, cartella / (root) > Save.
-4. Dopo circa un minuto l'indirizzo e': https://TUOUTENTE.github.io/faster/
-5. Da Chrome su Android apri l'indirizzo, menu (tre puntini) > "Installa app".
-   Da Safari su iPhone: Condividi > "Aggiungi alla schermata Home".
-6. Per la chat con Claude: nell'app tocca "Collega Claude" e incolla la tua chiave API Anthropic.
-   La chiave resta nel telefono. Mai caricarla su GitHub. Senza chiave la chat usa il motore locale.
+FasteR - installazione completa (GitHub Pages + Supabase)
+==========================================================
 
-Aggiornamenti: sostituisci i file su GitHub e in sw.js cambia "faster-v1" in "faster-v2" (e cosi' via),
-altrimenti i telefoni continuano a usare la copia salvata.
+PARTE A - Supabase (login e classifica)
+1. Su supabase.com crea un account e un nuovo progetto (il piano gratuito basta per iniziare).
+2. SQL Editor > New query: incolla tutto il contenuto di schema.sql e premi Run (una volta sola).
+3. Authentication > Providers: lascia attivo "Email". In Authentication > Sign In / Providers (o Settings)
+   decidi se richiedere la conferma dell'email: se e' attiva, chi si registra deve prima cliccare il link ricevuto.
+4. Authentication > URL Configuration: come "Site URL" metti l'indirizzo GitHub Pages dell'app
+   (es. https://TUOUTENTE.github.io/faster/) e aggiungilo anche nei "Redirect URLs".
+5. Project Settings > API: copia "Project URL" e la chiave "anon public".
+6. Apri config.js e incolla i due valori tra le virgolette. USA SOLO la chiave anon, mai la service_role.
+   La chiave anon e' pensata per stare nel browser: i dati sono protetti dalle regole del database (schema.sql).
 
-Versione 2: motore locale (versione free) molto piu' capace. Se avevi gia' caricato la v1,
-sostituisci i file su GitHub: in sw.js la versione e' gia' "faster-v2", quindi i telefoni si aggiornano da soli
-(al primo avvio dopo l'aggiornamento puo' servire chiudere e riaprire l'app).
+PARTE B - GitHub Pages
+1. Carica nel repository TUTTI i file della cartella (index.html, config.js, supabase.js, sw.js, manifest.webmanifest,
+   jszip.min.js, schema.sql [opzionale], le icone icon-*.png). Non il file .zip.
+2. Settings > Pages > Deploy from a branch > main / root > Save.
+3. Indirizzo: https://TUOUTENTE.github.io/faster/  (se avevi la versione precedente, i telefoni si aggiornano da soli).
+4. Android/Chrome: menu > "Installa app". iPhone/Safari: Condividi > "Aggiungi alla schermata Home".
 
-Versione 3: riconoscimento di marce, cambi e giri motore dai CSV. sw.js e' a "faster-v3": sostituisci i file su GitHub e i telefoni si aggiornano.
+SENZA config.js compilato l'app parte in MODALITA' DEMO: login finto e classifica di prova, dati non salvati.
 
-Versione 4: tabella "Analisi per tratto" con riferimento esplicito nell intestazione e osservazioni coerenti col tempo (sw.js: faster-v4).
+Come funziona
+- Pagina di login e pagina di registrazione separate. Registrazione: nome pilota (visibile in classifica), email, password ripetuta e consenso alla visibilita'; l'email non e' mai pubblica.
+- Scheda Analisi: scegli un giro e premi "Pubblica giro N": circuito (precompilato dai dati Alfano, da correggere se generico),
+  tipo moto (Minigp, PitBike, Moto stradale), tempo (non modificabile), STOCK/PREPARATO e cilindrata.
+- Scheda Classifica: filtri per circuito, moto e preparazione; posizione e distacco per circuito; ognuno puo' eliminare solo i propri tempi.
+- I tempi sono dichiarati dal pilota e NON verificati (vedi note nel messaggio).
 
-Versione 5: scheda "Traiettoria per curva" (geometria, indicazioni generali, confronto linea). sw.js: faster-v5.
-
-Versione 6: mappa con colore per settore e confini (vista Dettaglio disponibile). sw.js: faster-v6.
-
-Versione 7: tolti i trattini di confine dalla mappa. sw.js: faster-v7.
+Aggiornamenti: sostituisci i file su GitHub e in sw.js cambia "faster-v9" in "faster-v10" ecc., altrimenti i telefoni usano la copia salvata
+(config.js e' escluso: si aggiorna sempre).
