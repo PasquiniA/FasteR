@@ -37,6 +37,7 @@ create table public.lap_times (
   tuning text not null check (tuning in ('STOCK', 'PREPARATO')),
   displacement_cc integer not null check (displacement_cc between 10 and 2000),
   lap_time_ms integer not null check (lap_time_ms between 10000 and 600000),
+  track_condition text check (track_condition in ('Asciutto', 'Bagnato')),
   created_at timestamptz not null default now()
 );
 create index lap_times_rank on public.lap_times (circuit, bike_type, tuning, lap_time_ms);
@@ -50,6 +51,6 @@ create policy "cancella solo i propri tempi" on public.lap_times for delete to a
 -- 3) Vista per la classifica (con il nome pilota)
 create view public.leaderboard with (security_invoker = on) as
   select t.id, t.user_id, p.username, t.circuit, t.bike_type, t.tuning,
-         t.displacement_cc, t.lap_time_ms, t.created_at
+         t.displacement_cc, t.lap_time_ms, t.created_at, t.track_condition
   from public.lap_times t join public.profiles p on p.id = t.user_id;
 grant select on public.leaderboard to anon, authenticated;

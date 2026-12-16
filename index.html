@@ -4,62 +4,158 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#07090d"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FasteR">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---font-sans:"Inter",system-ui,-apple-system,sans-serif;--font-disp:"Space Grotesk","Inter",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;
---bg:#f4f6f9;--card:#ffffff;--card2:#f8fafc;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--line2:#cbd5e1;--acc:#7e22ce;--acc-ink:#ffffff;--accbg:rgba(126,34,206,.10);--loss:#dc2626;--gain:#059669;--ref:#0284c7;--chat:#f8fafc;--sh:0 8px 28px rgba(15,23,42,.06)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#090b10;--card:#11151d;--card2:#161b25;--ink:#f1f5f9;--mut:#8b96a8;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);--acc:#9333ea;--acc-ink:#ffffff;--accbg:rgba(147,51,234,.16);--loss:#ff4764;--gain:#14e09b;--ref:#38bdf8;--chat:#0d1118;--sh:0 20px 50px rgba(0,0,0,.45)}}
-:root[data-theme="dark"]{--bg:#090b10;--card:#11151d;--card2:#161b25;--ink:#f1f5f9;--mut:#8b96a8;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);--acc:#9333ea;--acc-ink:#ffffff;--accbg:rgba(147,51,234,.16);--loss:#ff4764;--gain:#14e09b;--ref:#38bdf8;--chat:#0d1118;--sh:0 20px 50px rgba(0,0,0,.45)}
-html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--font-sans);background-image:radial-gradient(1000px 360px at 50% -120px,var(--accbg),transparent 70%)}
-h1,h2{font-family:var(--font-disp);letter-spacing:-.01em}.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
-.wrap{max-width:1320px;margin:auto;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px}
-header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line)}
-header img.logo{border:1px solid var(--line2);box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--mut);font-size:12.5px}
-.pill{border:1px solid var(--line);border-radius:99px;padding:5px 11px;background:var(--card);color:var(--ink);font-size:12px;font-weight:500;line-height:1.2}
+/* ── Design tokens ───────────────────────────── */
+:root{
+  --font-sans:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --font-disp:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --font-mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+  /* Light (iOS system palette) */
+  --bg:#F2F2F7;--card:#fff;--card2:#F2F2F7;--ink:#000;
+  --mut:rgba(60,60,67,.60);--line:rgba(60,60,67,.18);--line2:rgba(60,60,67,.38);
+  --acc:#7e22ce;--acc-ink:#fff;--accbg:rgba(126,34,206,.10);
+  --loss:#FF3B30;--gain:#34C759;--ref:#007AFF;--chat:#F2F2F7;
+  --sh:0 1px 3px rgba(0,0,0,.07),0 4px 14px rgba(0,0,0,.05);
+  --r:12px;--r-lg:20px
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#000;--card:#1C1C1E;--card2:#2C2C2E;--ink:#fff;
+    --mut:rgba(235,235,245,.60);--line:rgba(84,84,88,.55);--line2:rgba(84,84,88,.80);
+    --acc:#9333ea;--accbg:rgba(147,51,234,.16);
+    --loss:#FF453A;--gain:#30D158;--ref:#0A84FF;--chat:#000;
+    --sh:0 2px 16px rgba(0,0,0,.55)
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000;--card:#1C1C1E;--card2:#2C2C2E;--ink:#fff;
+  --mut:rgba(235,235,245,.60);--line:rgba(84,84,88,.55);--line2:rgba(84,84,88,.80);
+  --acc:#9333ea;--accbg:rgba(147,51,234,.16);
+  --loss:#FF453A;--gain:#30D158;--ref:#0A84FF;--chat:#000;
+  --sh:0 2px 16px rgba(0,0,0,.55)
+}
+/* ── Base ────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scroll-padding-top:env(safe-area-inset-top,0)}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-sans)}
+h1,h2{font-family:var(--font-disp);letter-spacing:-.02em}
+.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+/* ── Layout ──────────────────────────────────── */
+.wrap{max-width:1200px;margin:0 auto;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+header img.logo{border-radius:50%;border:2.5px solid var(--acc);box-shadow:0 0 0 4px var(--accbg)}
+/* ── Meta bar ────────────────────────────────── */
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--mut);font-size:13px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:4px 10px;background:var(--card);color:var(--ink);font-size:12px;font-weight:500;line-height:1.3}
 .pill:empty{display:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
-.card h2{margin:0 0 12px;font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--sh)}.kpi small{color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;display:block}
-.kpi .num{font-size:24px;font-weight:700;display:block;margin:4px 0 2px;letter-spacing:-.02em}.kpi i{font-style:normal;font-size:12px;color:var(--mut)}
-.two{display:grid;grid-template-columns:330px 1fr;gap:14px}
+/* ── Cards ───────────────────────────────────── */
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.card h2{margin:0 0 12px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+/* ── KPIs ────────────────────────────────────── */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
+.kpi small{color:var(--mut);font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;display:block}
+.kpi .num{font-size:26px;font-weight:700;display:block;margin:4px 0 2px;letter-spacing:-.03em}
+.kpi i{font-style:normal;font-size:12px;color:var(--mut)}
+.two{display:grid;grid-template-columns:320px 1fr;gap:14px}
+/* ── Chips ───────────────────────────────────── */
 #chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.chip{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:9px;padding:6px 11px;font:500 12.5px var(--font-sans);cursor:pointer;transition:border-color .15s,background .15s,color .15s}
-.chip.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}.chip:hover{border-color:var(--acc)}
-svg{width:100%;height:auto;display:block}svg text{font:500 10px var(--font-mono);fill:var(--mut)}
-table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;text-align:left;border-top:1px solid var(--line);vertical-align:middle;font-size:13px;font-variant-numeric:tabular-nums}th{border:0;color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
-tr.row{cursor:pointer;transition:background .12s}tr.row:hover td{background:var(--card2)}tr.row.on td{background:var(--accbg)}.bar{height:6px;border-radius:4px;background:var(--loss);min-width:2px}
-.chat{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);height:calc(100vh - 40px);min-height:540px;display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--chat)}
-.chat header{padding:16px;border-bottom:1px solid var(--line);display:block}.chat h1{margin:0;font-size:16px;font-weight:700}.chat p{margin:3px 0 0;color:var(--mut);font-size:12.5px}
+.chip{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:6px 12px;font:500 13px var(--font-sans);cursor:pointer;transition:border-color .15s,background .15s,color .15s;-webkit-tap-highlight-color:transparent}
+.chip.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+.chip:hover:not(.on){border-color:var(--acc);color:var(--acc)}
+/* ── Nav: segmented control ──────────────────── */
+#nav{display:flex;gap:2px;background:var(--card2);border:1px solid var(--line);padding:3px;border-radius:10px}
+#nav .chip{flex:1;text-align:center;border:0;background:transparent;border-radius:7px;padding:7px 20px;font-size:14px;font-weight:500;color:var(--mut)}
+#nav .chip.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08);color:var(--ink);font-weight:600}
+/* ── SVG & Table ─────────────────────────────── */
+svg{width:100%;height:auto;display:block}
+svg text{font:500 10px var(--font-mono);fill:var(--mut)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px 8px;text-align:left;border-top:1px solid var(--line);vertical-align:middle;font-size:13px;font-variant-numeric:tabular-nums}
+th{border:0;color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+tr.row{cursor:pointer;transition:background .12s}
+tr.row:hover td{background:var(--card2)}
+tr.row.on td{background:var(--accbg)}
+.bar{height:6px;border-radius:3px;background:var(--loss);min-width:2px}
+.tw{overflow-x:auto}.tw table{min-width:620px}
+tr.mine td{background:var(--accbg)}
+/* ── Chat ────────────────────────────────────── */
+.chat{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);height:calc(100vh - 60px);min-height:520px;display:flex;flex-direction:column;overflow:hidden;background:var(--chat);border-radius:var(--r);box-shadow:var(--sh)}
+.chat header{padding:14px 16px;border-bottom:1px solid var(--line);display:block}
+.chat h1{margin:0;font-size:16px;font-weight:700}
+.chat p{margin:3px 0 0;color:var(--mut);font-size:13px}
 #msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-.m{max-width:92%;padding:10px 13px;border-radius:12px;white-space:pre-wrap;font-size:13.5px;line-height:1.5}
-.m.a{background:var(--card);border:1px solid var(--line);border-top-left-radius:4px}.m.u{align-self:flex-end;background:var(--acc);color:var(--acc-ink);font-weight:500;border-top-right-radius:4px}
+.m{max-width:92%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;font-size:14px;line-height:1.5}
+.m.a{background:var(--card);border:1px solid var(--line);border-top-left-radius:4px}
+.m.u{align-self:flex-end;background:var(--acc);color:var(--acc-ink);font-weight:500;border-top-right-radius:4px}
 .sug{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
 form{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line);background:var(--card)}
-input:not([type="checkbox"]),select{flex:1;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:14px var(--font-sans);min-width:0;transition:border-color .15s,box-shadow .15s}
+/* ── Inputs & selects ────────────────────────── */
+input:not([type="checkbox"]),select{flex:1;background:var(--card2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;font:15px var(--font-sans);min-width:0;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
 input:not([type="checkbox"]):focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
-input[type="checkbox"]{flex:0 0 auto;width:18px;height:18px;accent-color:var(--acc);cursor:pointer}
-button.go{background:var(--acc);color:var(--acc-ink);border:0;border-radius:10px;padding:0 16px;min-height:40px;font:600 13px var(--font-disp);letter-spacing:.04em;cursor:pointer;transition:filter .15s,opacity .15s}
-button.go:hover{filter:brightness(1.06)}button.go:disabled{opacity:.55;cursor:not-allowed}
-#tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line2);padding:6px 10px;border-radius:8px;font:500 11.5px var(--font-mono);display:none;white-space:nowrap;box-shadow:var(--sh)}
-.note{font-size:12px;color:var(--mut);line-height:1.45}.cor{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-size:13px;transition:border-color .15s,background .15s}.cor:hover{border-color:var(--line2);background:var(--card2)}.cor.on{border-color:var(--acc);background:var(--accbg)}
-@media(max-width:980px){.wrap{grid-template-columns:1fr;padding:14px}.chat{position:static;height:620px}.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
-#auth{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}body.in #auth{display:none}body:not(.in) .wrap{display:none}
+input[type="checkbox"]{flex:0 0 auto;width:20px;height:20px;accent-color:var(--acc);cursor:pointer}
+input:not([type="email"]):not([type="password"]):not([type="number"]):not([type="checkbox"]):not([type="file"]):not([readonly]){text-transform:uppercase}
+/* ── Primary button ──────────────────────────── */
+button.go{background:var(--acc);color:var(--acc-ink);border:0;border-radius:12px;padding:0 20px;min-height:46px;font:600 15px var(--font-sans);cursor:pointer;transition:opacity .15s,transform .1s;-webkit-tap-highlight-color:transparent}
+button.go:active{opacity:.85;transform:scale(.98)}
+button.go:disabled{opacity:.45;cursor:not-allowed}
+/* ── Tooltip ─────────────────────────────────── */
+#tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line2);padding:5px 9px;border-radius:8px;font:500 11px var(--font-mono);display:none;white-space:nowrap;box-shadow:var(--sh)}
+/* ── Misc ────────────────────────────────────── */
+.note{font-size:13px;color:var(--mut);line-height:1.5}
+.cor{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;cursor:pointer;font-size:14px;transition:border-color .15s,background .15s}
+.cor:hover{border-color:var(--line2);background:var(--card2)}
+.cor.on{border-color:var(--acc);background:var(--accbg)}
+.fl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.fl select{flex:0 1 auto;padding:9px 12px;font-size:14px}
+.fl label{display:flex;align-items:center;gap:7px;margin:0;font-size:14px;color:var(--ink);cursor:pointer}
+.fl label input{margin:0}
+/* ── Auth screen ─────────────────────────────── */
+#auth{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:var(--bg)}
+body.in #auth{display:none}
+body:not(.in) .wrap{display:none}
 body.v-cls main,body.v-cls #empty,body.v-cls aside.chat{display:none!important}
-form.mdc{display:block;border:1px solid var(--line);width:100%;max-width:410px;margin:0;padding:26px 24px;border-radius:18px;background:var(--card);box-shadow:var(--sh)}
-form.mdc h2{font-size:18px;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
-.alogo{border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.35)}
-form label{display:block;margin:13px 0;font-size:12px;font-weight:500;color:var(--mut)}form label input:not([type="checkbox"]),form label select{display:block;width:100%;margin-top:6px}
-#md{position:fixed;inset:0;background:rgba(5,7,11,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}#md[hidden]{display:none}
-.row2{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.row2 button{padding:10px 16px}
-#ts{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:50%;transform:translateX(-50%);background:var(--acc);color:var(--acc-ink);padding:10px 18px;border-radius:10px;font-weight:600;box-shadow:var(--sh);z-index:60}#ts[hidden]{display:none}
-.tw{overflow-x:auto}.tw table{min-width:640px}tr.mine td{background:var(--accbg)}.fl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.fl select{flex:0 1 auto;padding:8px 12px;font-size:13px}.fl label{display:flex;align-items:center;gap:7px;margin:0;font-size:13px;color:var(--ink);cursor:pointer}.fl label input{margin:0}
-#nav{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);padding:4px;border-radius:12px}
-#nav .chip{border:0;background:transparent;border-radius:8px;padding:6px 14px}#nav .chip.on{background:var(--acc);color:var(--acc-ink)}
-form.mdc[hidden],#rd[hidden]{display:none}#rd.mdc{border:1px solid var(--line);width:100%;max-width:410px;padding:28px 24px;border-radius:18px;box-shadow:var(--sh)}#auth a{text-decoration:none}</style><script src="jszip.min.js"></script><script src="supabase.js"></script><script src="config.js"></script></head><body><div id="auth">
+/* ── Auth / publish forms ────────────────────── */
+form.mdc{display:block;width:100%;max-width:400px;margin:0;padding:28px 24px;border-radius:var(--r-lg);background:var(--card);box-shadow:var(--sh)}
+form.mdc h2{font-size:22px;font-weight:700;letter-spacing:-.01em;text-transform:none;color:var(--ink)}
+.alogo{border:2.5px solid var(--acc);box-shadow:0 0 0 5px var(--accbg),0 8px 24px rgba(0,0,0,.18);border-radius:50%}
+form label{display:block;margin:14px 0;font-size:13px;font-weight:500;color:var(--mut)}
+form label input:not([type="checkbox"]),form label select{display:block;width:100%;margin-top:6px}
+/* ── Publish modal – centered desktop ───────── */
+#md{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+#md[hidden]{display:none}
+#md form.mdc{max-width:480px;border-radius:var(--r-lg)}
+.row2{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.row2 button{padding:11px 18px}
+/* ── Toast ───────────────────────────────────── */
+#ts{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:12px;font-weight:500;font-size:14px;box-shadow:0 4px 20px rgba(0,0,0,.3);z-index:60;white-space:nowrap}
+#ts[hidden]{display:none}
+form.mdc[hidden],#rd[hidden]{display:none}
+#rd.mdc{width:100%;max-width:400px;padding:28px 24px;border-radius:var(--r-lg);background:var(--card);box-shadow:var(--sh)}
+#auth a{text-decoration:none}
+/* ── Responsive: tablet ──────────────────────── */
+@media(max-width:980px){
+  .wrap{grid-template-columns:1fr;padding:12px 16px}
+  .chat{position:static;height:600px;border-radius:var(--r)}
+  .two{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+}
+/* ── Responsive: mobile – bottom tab + sheet ── */
+@media(max-width:640px){
+  .wrap{padding:12px 12px calc(76px + env(safe-area-inset-bottom,0px))}
+  /* Bottom tab bar */
+  #nav{position:fixed;bottom:0;left:0;right:0;border-radius:0;border:none;border-top:1px solid var(--line);padding:8px 24px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:40;gap:8px}
+  #nav .chip{flex:1;padding:8px 12px;font-size:13px;border-radius:8px;font-weight:500}
+  #nav .chip.on{background:var(--accbg);color:var(--acc);box-shadow:none;font-weight:600}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:8px}
+  /* Publish modal → bottom sheet */
+  #md{align-items:flex-end;padding:0}
+  #md form.mdc{border-radius:var(--r-lg) var(--r-lg) 0 0;max-width:100%;width:100%;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  #md form.mdc::before{content:"";display:block;width:36px;height:5px;background:var(--line2);border-radius:3px;margin:0 auto 20px}
+  /* Toast above bottom bar */
+  #ts{bottom:calc(76px + env(safe-area-inset-bottom,0px) + 12px)}
+}
+</style><script src="jszip.min.js"></script><script src="supabase.js"></script><script src="config.js"></script></head><body><div id="auth">
 <form id="af" class="mdc card"><div style="text-align:center"><img alt="FasteR" width="84" height="84" style="border-radius:50%" class="alogo"></div>
 <h2 style="text-align:center;margin:12px 0 4px">Accedi</h2>
 <label>Email<input id="au_m" type="email" required autocomplete="email"></label>
@@ -86,6 +182,7 @@ form.mdc[hidden],#rd[hidden]{display:none}#rd.mdc{border:1px solid var(--line);w
 <label>Tempo<input id="f_t" readonly></label>
 <label>Preparazione<select id="f_p" required><option value="">Seleziona…</option><option>STOCK</option><option>PREPARATO</option></select></label>
 <label>Cilindrata (cc)<input id="f_d" type="number" inputmode="numeric" min="10" max="2000" step="1" required></label>
+<label>Condizioni pista<select id="f_w" required><option value="">Seleziona…</option><option>Asciutto</option><option>Bagnato</option></select></label>
 <div class="note" id="f_e" style="min-height:18px"></div><div class="row2"><button type="button" class="chip" id="f_x">Annulla</button><button class="go">PUBBLICA</button></div></form></div>
 <div id="ts" hidden></div>
 <div class="wrap">
@@ -97,7 +194,7 @@ form.mdc[hidden],#rd[hidden]{display:none}#rd.mdc{border:1px solid var(--line);w
 <div class="card" id="empty" style="text-align:center;padding:36px 18px;align-self:start"><h2>Nessuna sessione</h2><p>Esporta lo zip dall’app Alfano e caricalo con <b>📂 Carica sessione</b>. I file restano sul tuo telefono.</p></div>
 <main hidden>
 <div class="kpis" id="kpis"></div>
-<div class="card" style="padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">Confronta con:</span><div id="mode" style="display:flex;gap:6px"><button class="chip" data-m="best">Giro migliore</button><button class="chip" data-m="ideal">Giro ideale</button></div></div><div class="two"><div class="card"><h2>Mappa · guadagno / perdita</h2><div id="mm" style="display:flex;gap:6px;margin-bottom:6px"><button class="chip" data-m="sector">Per settore</button><button class="chip" data-m="detail">Dettaglio</button></div><div id="map"></div><div class="note" id="mn"></div></div>
+<div class="card" style="padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">Confronta con:</span><div id="mode" style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip" data-m="best">Giro migliore</button><button class="chip" data-m="ideal">Giro ideale</button><button class="chip" data-m="target" id="btn-target" type="button" hidden></button></div></div><div class="two"><div class="card"><h2>Mappa · guadagno / perdita</h2><div id="mm" style="display:flex;gap:6px;margin-bottom:6px"><button class="chip" data-m="sector">Per settore</button><button class="chip" data-m="detail">Dettaglio</button></div><div id="map"></div><div class="note" id="mn"></div></div>
 <div class="card"><h2>Giri</h2><div id="chips"></div><button class="chip on" id="pub" type="button" style="margin-bottom:8px">📤 Pubblica</button><div style="position:relative" id="chw"><div id="chart"></div><div id="tip"></div></div><div class="note" id="cn"></div></div></div>
 <div class="card"><h2>Analisi per tratto</h2><table id="tb"></table><div class="note" style="margin-top:8px"><span id="sn"></span> La differenza segue il riferimento scelto con l’interruttore. Anche le osservazioni confrontano con quel riferimento: con “Giro ideale” è, per ogni settore, il giro in cui hai fatto il tuo miglior tempo. Una velocità più bassa in un punto non è una perdita se il tempo del settore è migliore. Le cause sono ipotesi dedotte da velocità e posizione GPS: senza canali di acceleratore e freno non si possono confermare.</div></div>
 <div class="card"><h2>Traiettoria per curva</h2><div id="ln"></div><div class="note">Indicazioni generali di tecnica di guida, non ricavate dai tuoi dati: non vedo larghezza e grip della pista. Le differenze di linea sotto circa 1 m non sono affidabili (rumore del GPS). Descrivo la curva più lenta di ogni settore: curve veloci intermedie possono non comparire. Verifica ogni modifica in pista dal tempo del settore.</div></div>
@@ -112,10 +209,10 @@ const $=s=>document.querySelector(s),f2=x=>x.toFixed(2).replace(".",","),f1=x=>x
 let ids,laps,L,N,R,best,ideal,cons;
 const std=a=>{const m=a.reduce((x,y)=>x+y)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
 function setup(){ids=D.laps.map(l=>l.n);laps=Object.fromEntries(D.laps.map(l=>[l.n,l]));L=D.L;N=D.g.x.length;R=D.ref;best=D.segs.map((_,i)=>Math.min(...ids.map(n=>laps[n].seg[i][0])));ideal=best.reduce((a,b)=>a+b,0);const bt=laps[R].T*1.05,gd=ids.filter(n=>laps[n].T<=bt);cons=gd.length>1?std(gd.map(n=>laps[n].T)):0;sel=[...gd].reverse().find(n=>n!==R)||R}
-let sel,hi=-1,mode="best",mm="sector";const dl=l=>mode==="ideal"?l.di:l.d,rv=()=>mode==="ideal"?D.iv:laps[R].v,rf=i=>mode==="ideal"?best[i]:laps[R].seg[i][0];
+let sel,hi=-1,mode="best",mm="sector",TARGET=null;const dl=l=>mode==="ideal"?l.di:l.d,rv=()=>mode==="ideal"?D.iv:laps[R].v,rf=i=>mode==="ideal"?best[i]:laps[R].seg[i][0];
 function cmp(n,i){const a=laps[n].seg[i],b=laps[R].seg[i];return{loss:a[0]-best[i],dv:a[1]-b[1],dp:a[3]-b[3],de:a[4]-b[4]}}
 function hint(n,i){return adv(n,i,mode==="ideal"?ids.find(k=>laps[k].seg[i][0]===best[i]):R).join("; ")}
-function kpis(){const l=laps[sel];$("#kpis").innerHTML=[["Giro migliore",f2(laps[R].T)+" s","Giro "+R],["Giro ideale",f2(ideal)+" s","−"+f2(laps[R].T-ideal)+" s possibili"],["Giro "+sel,f2(l.T)+" s",(l.T>=laps[R].T?"+":"−")+f2(Math.abs(l.T-laps[R].T))+" s dal migliore"],["Costanza",f2(cons)+" s","dev. standard, giri entro il 5%"]].map(k=>`<div class="kpi"><small>${k[0]}</small><span class="num">${k[1]}</span><i>${k[2]}</i></div>`).join("");
+function kpis(){const l=laps[sel],tgt=TARGET?l.T-TARGET.ms/1000:null;$("#kpis").innerHTML=[["Giro migliore",f2(laps[R].T)+" s","Giro "+R],["Giro ideale",f2(ideal)+" s","−"+f2(laps[R].T-ideal)+" s possibili"],["Giro "+sel,f2(l.T)+" s",tgt!==null?(tgt>=0?"+":"−")+f2(Math.abs(tgt))+" s da 🎯 "+TARGET.username:(l.T>=laps[R].T?"+":"−")+f2(Math.abs(l.T-laps[R].T))+" s dal migliore"],["Costanza",f2(cons)+" s","dev. standard, giri entro il 5%"]].map(k=>`<div class="kpi"><small>${k[0]}</small><span class="num">${k[1]}</span><i>${k[2]}</i></div>`).join("");
 $("#m1").textContent=D.dev;$("#m2").textContent=D.drv+" · "+D.date+" · "+Math.round(L)+" m"}
 function map(){const l=laps[sel],dd=dl(l),xs=D.g.x,ys=D.g.y,mx=Math.min(...xs)-12,Mx=Math.max(...xs)+12,my=Math.min(...ys)-12,My=Math.max(...ys)+12,s=300/Math.max(Mx-mx,My-my),X=i=>(xs[i%N]-mx)*s,Y=i=>(My-ys[i%N])*s;
 let h=`<svg viewBox="0 0 ${(Mx-mx)*s} ${(My-my)*s}">`;
@@ -130,7 +227,7 @@ const P=a=>a.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+v.toFixed(1)).join("");
 let h=`<svg viewBox="0 0 ${W} 290" id="cs2">`;
 D.segs.forEach((g,j)=>{const a=X(g.a/4),b=X(Math.min(N-1,g.b/4));h+=`<rect x="${a}" y="4" width="${b-a}" height="272" fill="var(--ink)" opacity="${j===hi?.14:j%2?.04:0}"/><text x="${a+4}" y="14">${g.n}</text>`});
 h+=`<path d="${P(rr.map(Y))}" fill="none" stroke="var(--ref)" stroke-width="2"/><path d="${P(l.v.map(Y))}" fill="none" stroke="var(--acc)" stroke-width="2.4"/>`;
-h+=`<line x1="${px}" x2="${W-pr}" y1="230" y2="230" stroke="var(--line)"/><path d="${P(dd.map(d=>DY(d)))}" fill="none" stroke="var(--loss)" stroke-width="2"/><text x="2" y="${Y(v1-3)+4}">${Math.round(v1-3)}</text><text x="2" y="${Y(v0+3)+4}">${Math.round(v0+3)}</text><text x="2" y="234">0 s</text><text x="${W-60}" y="284">${Math.round(L)} m</text><line id="cur" y1="4" y2="276" stroke="var(--ink)" opacity="0"/></svg>`;
+h+=`<line x1="${px}" x2="${W-pr}" y1="230" y2="230" stroke="var(--line)"/><path d="${P(dd.map(d=>DY(d)))}" fill="none" stroke="var(--loss)" stroke-width="2"/><text x="2" y="${Y(v1-3)+4}">${Math.round(v1-3)}</text><text x="2" y="${Y(v0+3)+4}">${Math.round(v0+3)}</text><text x="2" y="234">0 s</text><text x="${W-60}" y="284">${Math.round(L)} m</text>${TARGET&&mode==="target"?(()=>{const td=(laps[sel].T-TARGET.ms/1000)*100,ty=Math.max(186,Math.min(276,DY(td)));return`<line x1="${px}" x2="${W-pr}" y1="${ty.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="6,4"/><text x="${px+6}" y="${(ty-4).toFixed(1)}" style="fill:var(--acc)">🎯 ${TARGET.username} ${td>=0?"+":""}${f2(td/100)}s</text>`})():""}<line id="cur" y1="4" y2="276" stroke="var(--ink)" opacity="0"/></svg>`;
 $("#chart").innerHTML=h;const sv=$("#cs2"),t=$("#tip");
 sv.onpointermove=e=>{const b=sv.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.round(((e.clientX-b.left)/b.width*W-px)/(W-px-pr)*(N-1)))),c=$("#cur");c.setAttribute("x1",X(i));c.setAttribute("x2",X(i));c.setAttribute("opacity",.5);
 t.style.display="block";t.style.left=Math.min(b.width-150,e.clientX-b.left+12)+"px";t.style.top="8px";t.textContent=i*4+" m · "+l.v[i]+" km/h (rif. "+rr[i]+") · Δ "+f2(dd[i]/100)+" s"};
@@ -138,13 +235,14 @@ sv.onpointerleave=()=>{t.style.display="none";$("#cur").setAttribute("opacity",0
 function table(){const l=laps[sel],m=Math.max(.1,...D.segs.map((_,i)=>l.seg[i][0]-rf(i)));
 $("#tb").innerHTML="<tr><th>Settore</th><th>Tempo</th><th>Diff. vs "+(mode==="ideal"?"giro ideale":"giro "+R)+"</th><th></th><th>Cosa osservi</th></tr>"+D.segs.map((g,i)=>{const x=l.seg[i][0]-rf(i);return`<tr class="row ${i===hi?"on":""}" data-s="${i}"><td><b class="num">${g.n}</b></td><td>${f2(l.seg[i][0])}</td><td style="color:${x>0?"var(--loss)":"var(--gain)"}">${Math.abs(x)<.005?"—":(x>0?"+":"−")+f2(Math.abs(x))}</td><td style="width:15%"><div class="bar" style="width:${Math.max(0,x)/m*100}%"></div></td><td>${hint(sel,i)}</td></tr>`}).join("");
 document.querySelectorAll("tr.row").forEach(r=>r.onclick=()=>{hi=hi==+r.dataset.s?-1:+r.dataset.s;draw()})}
-function chips(){$("#pub").textContent="📤 Pubblica giro "+sel+" · "+f2(laps[sel].T)+" s";$("#chips").innerHTML=ids.map(n=>`<button class="chip ${n===sel?"on":""}" data-n="${n}">${n===R?"★ ":""}${n} · ${f2(laps[n].T)}</button>`).join("");
+function chips(){$("#pub").textContent="📤 Pubblica giro "+sel+" · "+f2(laps[sel].T)+" s";$("#chips").innerHTML=ids.map(n=>{const tgt=TARGET?laps[n].T-TARGET.ms/1000:null;const badge=tgt!==null?` <span style="font-size:11px;opacity:.85;color:${tgt<=0?"var(--gain)":"var(--loss)"}">${tgt<=0?"−":"+"}${f2(Math.abs(tgt))}s</span>`:"";return`<button class="chip ${n===sel?"on":""}" data-n="${n}">${n===R?"★ ":""}${n} · ${f2(laps[n].T)}${badge}</button>`}).join("");
 document.querySelectorAll("#chips .chip").forEach(b=>b.onclick=()=>{sel=+b.dataset.n;draw();$("#cs").textContent="Sto analizzando il giro "+sel+" rispetto al giro "+R+"."})}
-function draw(){const n=mode==="ideal"?"giro ideale":"giro migliore (il "+R+")";kpis();map();chips();chart();table();sugs();lines();document.querySelectorAll("#mm .chip").forEach(b=>{b.classList.toggle("on",b.dataset.m===mm);b.onclick=()=>{mm=b.dataset.m;draw()}});
-$("#sn").textContent=D.sec?"I settori sono quelli impostati sullo strumento.":"In questa sessione lo strumento non ha settori definiti: li ho ricavati io dai picchi di velocità.";
+function draw(){const n=mode==="ideal"?"giro ideale":mode==="target"&&TARGET?"target 🎯 "+TARGET.username:"giro migliore (il "+R+")";kpis();map();chips();chart();table();sugs();lines();document.querySelectorAll("#mm .chip").forEach(b=>{b.classList.toggle("on",b.dataset.m===mm);b.onclick=()=>{mm=b.dataset.m;draw()}});
+$("#sn").textContent=(D.sec?"I settori sono quelli impostati sullo strumento.":"In questa sessione lo strumento non ha settori definiti: li ho ricavati io dai picchi di velocità.")+(TARGET&&mode==="target"?" · La tabella settori confronta con il tuo giro migliore: per il target usa i delta nei chip.":"");
 $("#mn").textContent="Verde: guadagni, rosso: perdi, rispetto al "+n+". "+(mm==="sector"?"Ogni settore ha un solo colore (tempo del settore, soglia 0,02 s).":"Il colore mostra l’andamento punto per punto.")+" Tocca un settore per evidenziarlo.";
-$("#cn").textContent="Velocità GPS (azzurro: "+n+") e delta di tempo per distanza. Sopra lo zero stai perdendo.";
-document.querySelectorAll("#mode .chip").forEach(b=>{if(b.dataset.m==="best")b.textContent="Giro migliore ("+R+")";b.classList.toggle("on",b.dataset.m===mode);b.onclick=()=>{mode=b.dataset.m;draw()}})}
+$("#cn").textContent="Velocità GPS (azzurro: "+(mode==="target"&&TARGET?"giro migliore, tratteggiata = 🎯 "+TARGET.username:n)+") e delta di tempo per distanza. Sopra lo zero stai perdendo.";
+const tb=$("#btn-target");if(TARGET){tb.hidden=false;tb.textContent="🎯 "+TARGET.username+" · "+fmtMs(TARGET.ms)}else{tb.hidden=true;if(mode==="target")mode="best"}
+document.querySelectorAll("#mode .chip").forEach(b=>{if(b.dataset.m==="best")b.textContent="Giro migliore ("+R+")";b.classList.toggle("on",b.dataset.m===mode);b.onclick=()=>{if(b.dataset.m==="target"&&mode==="target"){TARGET=null;mode="best"}else{mode=b.dataset.m}draw()}})}
 if(D)setup();
 /* chat */
 const H=[];let S=null;
@@ -371,11 +469,11 @@ function view(v){document.body.classList.toggle("v-cls",v==="c");$("#cls").hidde
 document.querySelectorAll("#nav .chip").forEach(b=>b.onclick=()=>view(b.dataset.v));
 /* pubblicazione */
 $("#pub").onclick=()=>{if(!D||!laps[sel])return;const cl=(D.track||"").replace(/\s+/g," ").trim();PUBMS=Math.round(laps[sel].T*1000);
-$("#f_c").value=cl;$("#f_b").value="";$("#f_p").value="";$("#f_d").value="";$("#f_t").value=fmtMs(PUBMS)+" s";$("#f_l").textContent="Giro "+sel+" della sessione";
+$("#f_c").value=cl;$("#f_b").value="";$("#f_p").value="";$("#f_d").value="";$("#f_w").value="";$("#f_t").value=fmtMs(PUBMS)+" s";$("#f_l").textContent="Giro "+sel+" della sessione";
 $("#f_e").style.color="var(--mut)";$("#f_e").textContent=/track gps|^$/i.test(cl)?"Il nome arriva dai dati dello strumento ma sembra generico: scrivi il nome del circuito.":"";$("#md").hidden=false};
 $("#f_x").onclick=()=>{$("#md").hidden=true};
-$("#pf").onsubmit=async ev=>{ev.preventDefault();const er=$("#f_e"),b=$("#pf .go"),r={circuit:$("#f_c").value.trim(),bike_type:$("#f_b").value,tuning:$("#f_p").value,displacement_cc:parseInt($("#f_d").value,10),lap_time_ms:PUBMS};er.style.color="var(--loss)";
-if(r.circuit.length<2||!r.bike_type||!r.tuning||!(r.displacement_cc>=10&&r.displacement_cc<=2000)){er.textContent="Compila tutti i campi: cilindrata tra 10 e 2000 cc.";return}
+$("#pf").onsubmit=async ev=>{ev.preventDefault();const er=$("#f_e"),b=$("#pf .go"),r={circuit:$("#f_c").value.trim(),bike_type:$("#f_b").value,tuning:$("#f_p").value,displacement_cc:parseInt($("#f_d").value,10),lap_time_ms:PUBMS,track_condition:$("#f_w").value};er.style.color="var(--loss)";
+if(r.circuit.length<2||!r.bike_type||!r.tuning||!(r.displacement_cc>=10&&r.displacement_cc<=2000)||!r.track_condition){er.textContent="Compila tutti i campi: cilindrata tra 10 e 2000 cc.";return}
 b.disabled=true;try{await API.add(r,ME);$("#md").hidden=true;toast("Tempo pubblicato in classifica")}catch(x){er.textContent=msgErr(x)}finally{b.disabled=false}};
 /* classifica */
 function opts(id,all,vals){const s=$(id),cur=s.value;s.innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join("");if(vals.includes(cur))s.value=cur}
@@ -384,10 +482,11 @@ const u=k=>[...new Set(ROWS.map(r=>r[k]))].sort();opts("#c_c","Tutti i circuiti"
 function drawBoard(){const c=$("#c_c").value,bk=$("#c_b").value,p=$("#c_p").value,one=$("#c_o").checked;let r=ROWS.filter(x=>(!c||x.circuit===c)&&(!bk||x.bike_type===bk)&&(!p||x.tuning===p)).sort((a,b)=>a.circuit.localeCompare(b.circuit)||a.lap_time_ms-b.lap_time_ms);
 if(one){const seen=new Set();r=r.filter(x=>{const k=x.user_id+"|"+x.circuit+"|"+x.bike_type+"|"+x.tuning;if(seen.has(k))return false;seen.add(k);return true})}
 $("#c_n").textContent=r.length+(r.length===1?" tempo":" tempi");let cc=null,pos=0,t0=0;
-$("#cb").innerHTML=r.length?r.map(x=>{if(x.circuit!==cc){cc=x.circuit;pos=0;t0=x.lap_time_ms}pos++;const me=ME&&x.user_id===ME.id;return`<tr class="${me?"mine":""}"><td class="num">${pos}</td><td>${esc(x.username)}</td><td class="num">${fmtMs(x.lap_time_ms)}</td><td>${pos>1?"+"+f2((x.lap_time_ms-t0)/1000)+" s":"—"}</td><td>${esc(x.bike_type)} · ${x.displacement_cc} cc · ${esc(x.tuning)}</td><td>${esc(x.circuit)}</td><td>${new Date(x.created_at).toLocaleDateString("it-IT")}</td><td>${me?`<button class="chip del" data-id="${esc(x.id)}" type="button">🗑</button>`:""}</td></tr>`}).join(""):'<tr><td colspan="8">Nessun tempo pubblicato con questi filtri.</td></tr>';
-document.querySelectorAll("#cb .del").forEach(b=>b.onclick=async()=>{if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Confermi?";setTimeout(()=>{b.dataset.arm="";b.textContent="🗑"},3000);return}
-try{await API.del(b.dataset.id);toast("Tempo eliminato");loadBoard()}catch(x){toast(msgErr(x))}})}
+$("#cb").innerHTML=r.length?r.map(x=>{if(x.circuit!==cc){cc=x.circuit;pos=0;t0=x.lap_time_ms}pos++;const me=ME&&x.user_id===ME.id;return`<tr class="${me?"mine":""}"><td class="num">${pos}</td><td>${esc(x.username)}</td><td class="num">${fmtMs(x.lap_time_ms)}${x.track_condition==='Bagnato'?' 🌧️':x.track_condition==='Asciutto'?' ☀️':''}</td><td>${pos>1?"+"+f2((x.lap_time_ms-t0)/1000)+" s":"—"}</td><td>${esc(x.bike_type)} · ${x.displacement_cc} cc · ${esc(x.tuning)}</td><td>${esc(x.circuit)}</td><td>${new Date(x.created_at).toLocaleDateString("it-IT")}</td><td><button class="chip tgt-btn" data-ms="${x.lap_time_ms}" data-user="${esc(x.username)}" data-circuit="${esc(x.circuit)}" type="button" style="padding:4px 8px;font-size:12px">🎯</button></td></tr>`}).join(""):'<tr><td colspan="8">Nessun tempo pubblicato con questi filtri.</td></tr>';
+}
 ["#c_c","#c_b","#c_p","#c_o"].forEach(s=>$(s).onchange=drawBoard);
+document.addEventListener("click",e=>{const b=e.target.closest(".tgt-btn");if(!b)return;TARGET={ms:+b.dataset.ms,username:b.dataset.user,circuit:b.dataset.circuit};mode="target";view("a");if(D)draw();else toast("🎯 Target impostato: "+TARGET.username+" · "+fmtMs(TARGET.ms)+" — carica una sessione per il confronto")});
 enter();
 document.querySelectorAll(".alogo").forEach(i=>{i.src=document.querySelector("header img.logo").src});
+document.querySelectorAll('input:not([type="email"]):not([type="password"]):not([type="number"]):not([type="checkbox"]):not([type="file"]):not([readonly])').forEach(el=>{el.addEventListener('input',()=>{const s=el.selectionStart,e=el.selectionEnd;el.value=el.value.toUpperCase();el.setSelectionRange(s,e)})});
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script></body></html>
