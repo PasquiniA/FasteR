@@ -37,11 +37,12 @@
 /* ── Base ────────────────────────────────────── */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scroll-padding-top:env(safe-area-inset-top,0)}
-body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-sans)}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-sans);overflow-x:hidden}
 h1,h2{font-family:var(--font-disp);letter-spacing:-.02em}
 .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 /* ── Layout ──────────────────────────────────── */
 .wrap{max-width:1200px;margin:0 auto;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px}
+.wrap>*{min-width:0}
 header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
 header img.logo{border-radius:50%;border:2.5px solid var(--acc);box-shadow:0 0 0 4px var(--accbg)}
 /* ── Meta bar ────────────────────────────────── */
