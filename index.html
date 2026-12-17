@@ -94,7 +94,7 @@ form{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line);bac
 input:not([type="checkbox"]),select{flex:1;background:var(--card2);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;font:15px var(--font-sans);min-width:0;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
 input:not([type="checkbox"]):focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
 input[type="checkbox"]{flex:0 0 auto;width:20px;height:20px;accent-color:var(--acc);cursor:pointer}
-input:not([type="email"]):not([type="password"]):not([type="number"]):not([type="checkbox"]):not([type="file"]):not([readonly]){text-transform:uppercase}
+input:not([type="email"]):not([type="password"]):not([type="number"]):not([type="checkbox"]):not([type="file"]):not([readonly]):not(#r_u){text-transform:uppercase}
 /* ── Primary button ──────────────────────────── */
 button.go{background:var(--acc);color:var(--acc-ink);border:0;border-radius:12px;padding:0 20px;min-height:46px;font:600 15px var(--font-sans);cursor:pointer;transition:opacity .15s,transform .1s;-webkit-tap-highlight-color:transparent}
 button.go:active{opacity:.85;transform:scale(.98)}
@@ -144,7 +144,7 @@ form.mdc[hidden],#rd[hidden]{display:none}
 @media(max-width:640px){
   .wrap{padding:12px 12px calc(76px + env(safe-area-inset-bottom,0px))}
   /* Bottom tab bar */
-  #nav{position:fixed;bottom:0;left:0;right:0;border-radius:0;border:none;border-top:1px solid var(--line);padding:8px 24px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:40;gap:8px}
+  #nav{position:fixed;bottom:0;left:0;right:0;border-radius:0;border:none;border-top:1px solid var(--line);padding:8px 24px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:40;gap:8px}
   #nav .chip{flex:1;padding:8px 12px;font-size:13px;border-radius:8px;font-weight:500}
   #nav .chip.on{background:var(--accbg);color:var(--acc);box-shadow:none;font-weight:600}
   .kpis{grid-template-columns:repeat(2,1fr);gap:8px}
@@ -488,5 +488,5 @@ $("#cb").innerHTML=r.length?r.map(x=>{if(x.circuit!==cc){cc=x.circuit;pos=0;t0=x
 document.addEventListener("click",e=>{const b=e.target.closest(".tgt-btn");if(!b)return;TARGET={ms:+b.dataset.ms,username:b.dataset.user,circuit:b.dataset.circuit};mode="target";view("a");if(D)draw();else toast("🎯 Target impostato: "+TARGET.username+" · "+fmtMs(TARGET.ms)+" — carica una sessione per il confronto")});
 enter();
 document.querySelectorAll(".alogo").forEach(i=>{i.src=document.querySelector("header img.logo").src});
-document.querySelectorAll('input:not([type="email"]):not([type="password"]):not([type="number"]):not([type="checkbox"]):not([type="file"]):not([readonly])').forEach(el=>{el.addEventListener('input',()=>{const s=el.selectionStart,e=el.selectionEnd;el.value=el.value.toUpperCase();el.setSelectionRange(s,e)})});
+document.querySelectorAll('input:not([type="email"]):not([type="password"]):not([type="number"]):not([type="checkbox"]):not([type="file"]):not([readonly]):not(#r_u)').forEach(el=>{el.addEventListener('input',()=>{const s=el.selectionStart,e=el.selectionEnd;el.value=el.value.toUpperCase();el.setSelectionRange(s,e)})});
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script></body></html>
